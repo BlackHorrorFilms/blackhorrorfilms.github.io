@@ -10,8 +10,38 @@
     tagline   -> one creepy line
     synopsis  -> a short description
     tags      -> a few labels
+
+  SERIES: a film can be an episode of a series. Give it
+    series    -> the series key from window.SERIES below (e.g. "the-locust")
+    episode   -> its episode number
+  Episodes pick up the series' name, label, tagline and tags automatically,
+  and show up together on one series card with an episode list.
 */
+window.SERIES = {
+  "the-locust": {
+    title: "The Locust",
+    kind: "Horror Series",
+    tagline: "Something in this town is feeding.",
+    synopsis:
+      "A creature has been killing people all around town, and nobody knows what it is. " +
+      "Two boys are about to find out.",
+    tags: ["Series", "Creature", "Small Town"]
+  }
+};
+
 window.FILMS = [
+  {
+    id: "4NgCQ3m-M58",
+    series: "the-locust",
+    episode: 1,
+    title: "Episode One",
+    released: "2025-08-29",
+    runtime: "5:24",
+    tagline: "Lock the doors. It's already in town.",
+    synopsis:
+      "After a very long day, two boys finally get home for the night. Then the warning comes: " +
+      "a dangerous creature has been killing people all around town."
+  },
   {
     id: "i6VT6vVqQ1Q",
     title: "The Backrooms",

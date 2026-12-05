@@ -1,8 +1,48 @@
 (function () {
   "use strict";
 
+  var SERIES = window.SERIES || {};
   var films = (window.FILMS || []).slice().sort(function (a, b) { return b.released.localeCompare(a.released); });
   var channel = window.CHANNEL || {};
+
+  // Episodes inherit their series' details; the full title ("The Locust · Episode 1") is used by the player.
+  films.forEach(function (f) {
+    var s = f.series && SERIES[f.series];
+    if (!s) { f.series = null; return; }
+    s.key = f.series;
+    f.seriesInfo = s;
+    f.epName = f.title || "";
+    f.title = s.title + " · Episode " + f.episode;
+    f.kind = f.kind || s.kind;
+    f.tagline = f.tagline || s.tagline;
+    f.synopsis = f.synopsis || s.synopsis;
+    f.tags = f.tags || s.tags;
+  });
+  function episodesOf(key) {
+    return films.filter(function (f) { return f.series === key; })
+      .sort(function (a, b) { return a.episode - b.episode; });
+  }
+  function nextEpisode(f) {
+    if (!f || !f.series) return null;
+    var eps = episodesOf(f.series);
+    for (var i = 0; i < eps.length; i++) if (eps[i].episode > f.episode) return eps[i];
+    return null;
+  }
+  function epLabel(f) {
+    var n = "Episode " + f.episode;
+    return f.epName && !/^episode\b/i.test(f.epName) ? n + ": " + f.epName : n;
+  }
+  // Grid items: standalone films, plus one entry per series (dated by its newest episode).
+  function gridItems() {
+    var items = [], seen = {};
+    films.forEach(function (f) {
+      if (!f.series) { items.push({ film: f }); return; }
+      if (seen[f.series]) return;
+      seen[f.series] = true;
+      items.push({ series: f.seriesInfo, episodes: episodesOf(f.series), released: f.released });
+    });
+    return items;
+  }
   var featured = films[0];
   var current = null;
   var player = null;
@@ -36,7 +76,9 @@
   function renderGrid() {
     var grid = $("grid");
     grid.innerHTML = "";
-    films.forEach(function (f, i) {
+    gridItems().forEach(function (item, i) {
+      if (item.series) { grid.appendChild(seriesCard(item, i)); return; }
+      var f = item.film;
       var card = el("button", "card" + (current && current.id === f.id ? " is-current" : ""));
       card.type = "button";
       card.style.setProperty("--i", i);
@@ -58,23 +100,89 @@
     });
   }
 
+  var PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+
+  function seriesCard(item, i) {
+    var s = item.series, eps = item.episodes, first = eps[0];
+    var watchingThis = current && current.series === s.key;
+    var card = el("div", "card card-series" + (watchingThis ? " is-current" : ""));
+    card.style.setProperty("--i", i);
+    var count = eps.length + (eps.length === 1 ? " Episode" : " Episodes");
+    var years = eps.map(function (e) { return new Date(e.released + "T12:00:00").getFullYear(); });
+    var span = Math.min.apply(null, years) === Math.max.apply(null, years) ? years[0] : Math.min.apply(null, years) + "–" + Math.max.apply(null, years);
+    card.innerHTML =
+      '<button type="button" class="card-img card-series-open" aria-label="Play ' + esc(s.title) + ', episode ' + first.episode + '">' +
+        '<img loading="lazy" alt="" src="' + thumb(first.id) + '" onerror="this.onerror=null;this.src=\'' + thumb(first.id, "hqdefault") + '\'">' +
+        '<span class="card-badge">Series</span>' +
+        '<span class="card-runtime">' + esc(count) + '</span>' +
+        '<span class="card-play">' + PLAY_SVG + '</span>' +
+        '<span class="card-now">Now Playing</span>' +
+      '</button>' +
+      '<div class="card-body">' +
+        '<h3>' + esc(s.title) + '</h3>' +
+        '<p class="card-kind">' + esc(s.kind) + ' · ' + span + '</p>' +
+        '<p class="card-tag">' + esc(s.tagline) + '</p>' +
+        '<ol class="ep-list"></ol>' +
+      '</div>';
+    card.querySelector(".card-series-open").addEventListener("click", function () {
+      // Carry on from the episode being watched, otherwise start at episode 1
+      selectFilm(watchingThis ? current : first, true);
+    });
+    var list = card.querySelector(".ep-list");
+    eps.forEach(function (e) {
+      var li = el("li");
+      var b = el("button", "ep-row" + (current && current.id === e.id ? " is-on" : ""));
+      b.type = "button";
+      b.innerHTML = '<span class="ep-num">' + e.episode + '</span><span class="ep-name">' + esc(epLabel(e)) + '</span><span class="ep-time">' + esc(e.runtime) + '</span>';
+      b.addEventListener("click", function () { selectFilm(e, true); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    return card;
+  }
+
+  function nextButton(f, extra) {
+    var b = el("button", "next-item" + (extra ? " " + extra : ""));
+    b.type = "button";
+    var name = f.series ? f.seriesInfo.title : f.title;
+    var sub = f.series ? epLabel(f) + " · " + f.runtime : f.kind + " · " + f.runtime;
+    b.innerHTML = '<img alt="" src="' + thumb(f.id, "mqdefault") + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
+    b.addEventListener("click", function () { selectFilm(f, true); });
+    return b;
+  }
+
   function renderUpNext() {
     var box = $("upNext");
     box.innerHTML = "";
-    var others = films.filter(function (f) { return !current || f.id !== current.id; });
-    if (!others.length) { box.appendChild(el("p", "muted", "More films coming soon.")); return; }
-    others.forEach(function (f) {
-      var b = el("button", "next-item");
-      b.type = "button";
-      b.innerHTML = '<img alt="" src="' + thumb(f.id, "mqdefault") + '"><span><b>' + esc(f.title) + '</b><small>' + esc(f.kind) + ' · ' + esc(f.runtime) + '</small></span>';
-      b.addEventListener("click", function () { selectFilm(f, true); });
-      box.appendChild(b);
+    var heading = $("upNextHead");
+    if (current && current.series) {
+      heading.textContent = current.seriesInfo.title + " · Episodes";
+      episodesOf(current.series).forEach(function (e) {
+        var b = nextButton(e, e.id === current.id ? "is-on" : "");
+        box.appendChild(b);
+      });
+      box.appendChild(el("h3", "up-next-sub", "More Films"));
+    } else {
+      heading.textContent = "Up Next";
+    }
+    // Other titles: each standalone film, and each other series once (at its first episode)
+    var shown = 0;
+    gridItems().forEach(function (item) {
+      if (item.film) {
+        if (current && item.film.id === current.id) return;
+        box.appendChild(nextButton(item.film)); shown++;
+      } else if (!current || current.series !== item.series.key) {
+        box.appendChild(nextButton(item.episodes[0])); shown++;
+      }
     });
+    if (!shown) box.appendChild(el("p", "muted", "More films coming soon."));
   }
 
   function renderNow() {
     var f = current;
-    $("nowTitle").textContent = f.title;
+    $("nowTitle").textContent = f.series ? f.seriesInfo.title : f.title;
+    $("nowEpisode").textContent = f.series ? epLabel(f) : "";
+    $("nowEpisode").hidden = !f.series;
     $("nowMeta").textContent = f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
     $("nowTagline").textContent = f.tagline;
     $("nowSynopsis").textContent = f.synopsis;
@@ -99,7 +207,7 @@
         onReturn: function () { closePip(); },
         onMiniExpand: function () { scrollToTheater(); },
         onMiniChange: function (on) { document.body.classList.toggle("has-mini", on); },
-        onEnded: function () { $("nowEyebrow").textContent = "The End…"; },
+        onEnded: onFilmEnded,
         keysActive: function () { return !pip; }
       });
     } else {
@@ -107,7 +215,40 @@
       if (player.mini && !opts.keepMini) player.setMini(false);
     }
     $("nowEyebrow").textContent = "Now Playing";
+    cancelNextEpisode();
     if (!opts.noScroll) scrollToTheater();
+  }
+
+  /* ---------- next episode countdown ---------- */
+  var nextTimer = null;
+  function cancelNextEpisode() {
+    if (nextTimer) { clearInterval(nextTimer); nextTimer = null; }
+    var o = player && player.root.querySelector(".next-ep");
+    if (o) o.remove();
+  }
+  function onFilmEnded(f) {
+    var nxt = nextEpisode(f);
+    if (!nxt) { $("nowEyebrow").textContent = "The End…"; return; }
+    $("nowEyebrow").textContent = "Episode complete";
+    cancelNextEpisode();
+    var secs = 8;
+    var o = el("div", "next-ep");
+    o.innerHTML =
+      '<p class="next-ep-label">Next episode in <b>' + secs + '</b></p>' +
+      '<div class="next-ep-card"><img alt="" src="' + thumb(nxt.id, "mqdefault") + '">' +
+        '<span><b>' + esc(nxt.seriesInfo.title) + '</b><small>' + esc(epLabel(nxt)) + '</small></span></div>' +
+      '<div class="next-ep-actions"><button type="button" class="btn btn-blood next-ep-go">Play now</button>' +
+      '<button type="button" class="btn btn-ghost next-ep-cancel">Cancel</button></div>';
+    player.root.appendChild(o);
+    var go = function () { cancelNextEpisode(); selectFilm(nxt, true, { noScroll: true, keepMini: true }); };
+    o.querySelector(".next-ep-go").addEventListener("click", go);
+    o.querySelector(".next-ep-cancel").addEventListener("click", function () { cancelNextEpisode(); });
+    nextTimer = setInterval(function () {
+      secs--;
+      var b = o.querySelector(".next-ep-label b");
+      if (b) b.textContent = secs;
+      if (secs <= 0) go();
+    }, 1000);
   }
 
   function scrollToTheater() {
