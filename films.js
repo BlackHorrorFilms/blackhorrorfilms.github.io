@@ -31,6 +31,18 @@ window.SERIES = {
 
 window.FILMS = [
   {
+    id: "KK4K2Zpvtvw",
+    series: "the-locust",
+    episode: 2,
+    title: "Episode Two",
+    released: "2025-09-22",
+    runtime: "3:48",
+    tagline: "There's always an end, and there's always death.",
+    synopsis:
+      "Picking up just before the end of Episode One, Isaiah is dragged ten minutes back in time. " +
+      "He finds a cop and begs him for help, and the rest unfolds."
+  },
+  {
     id: "4NgCQ3m-M58",
     series: "the-locust",
     episode: 1,
