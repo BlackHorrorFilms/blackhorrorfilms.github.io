@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlackHorrorFilms — Original Horror Films</title>
+  <meta name="description" content="Watch original horror short films from BlackHorrorFilms.">
+  <meta name="theme-color" content="#070505">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="logo" href="#top" aria-label="BlackHorrorFilms home">
+      <span class="logo-black">Black</span><span class="logo-horror">Horror</span><span class="logo-films">Films</span>
+    </a>
+    <nav class="nav">
+      <a href="#films">Films</a>
+      <a href="#about">About</a>
+      <a class="nav-yt" id="navYoutube" target="_blank" rel="noopener" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>
+        YouTube
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Featured film -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-inner">
+        <p class="eyebrow">Now Showing</p>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <p class="hero-kind" id="heroKind"></p>
+        <p class="hero-tagline" id="heroTagline"></p>
+        <div class="hero-actions">
+          <button class="btn btn-blood" id="heroWatch" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            Watch Now
+          </button>
+          <a class="btn btn-ghost" href="#films">All Films</a>
+        </div>
+        <p class="hero-meta" id="heroMeta"></p>
+      </div>
+      <div class="drip" aria-hidden="true"></div>
+    </section>
+
+    <!-- Theater -->
+    <section class="theater" id="theater" aria-label="Theater">
+      <div class="theater-inner">
+        <div class="screen-wrap">
+          <div class="screen" id="screen">
+            <div id="player"></div>
+            <div class="screen-placeholder">
+              <p>Playing in the mini player</p>
+            </div>
+          </div>
+        </div>
+        <div class="now-info">
+          <div class="now-main">
+            <p class="eyebrow" id="nowEyebrow">Now Playing</p>
+            <h2 class="now-title" id="nowTitle"></h2>
+            <p class="now-meta" id="nowMeta"></p>
+            <p class="now-tagline" id="nowTagline"></p>
+            <p class="now-synopsis" id="nowSynopsis"></p>
+            <div class="tags" id="nowTags"></div>
+            <a class="yt-link" id="nowYoutube" target="_blank" rel="noopener" href="#">Watch on YouTube, like &amp; comment ↗</a>
+          </div>
+          <aside class="up-next">
+            <h3>Up Next</h3>
+            <div id="upNext"></div>
+            <details class="keys">
+              <summary>Keyboard shortcuts</summary>
+              <ul>
+                <li><kbd>Space</kbd>/<kbd>K</kbd> Play / pause</li>
+                <li><kbd>←</kbd>/<kbd>J</kbd> Back 10s &nbsp; <kbd>→</kbd>/<kbd>L</kbd> Forward 10s</li>
+                <li><kbd>M</kbd> Mute &nbsp; <kbd>F</kbd> Fullscreen &nbsp; <kbd>P</kbd> Pop out</li>
+                <li><kbd>&lt;</kbd>/<kbd>&gt;</kbd> Speed &nbsp; <kbd>0</kbd>–<kbd>9</kbd> Jump</li>
+                <li>Double-click left / right side to skip 10s</li>
+              </ul>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Film grid -->
+    <section class="films" id="films">
+      <div class="section-head">
+        <h2 class="section-title">The Films</h2>
+        <p class="section-sub">Every film, straight from the vault. Choose one… if you dare.</p>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about">
+      <div class="about-card">
+        <h2 class="section-title">Behind the Camera</h2>
+        <p>BlackHorrorFilms makes original horror films, built from our own ideas and personal stories, made to entertain horror lovers everywhere.</p>
+        <p>The channel was nearly called <em>DarkHorrorFilms</em>, but the name was taken. Black is the darkest dark, so the name stuck.</p>
+        <p>Outside of films, the channel is also known for Minecraft horror maps, including a Derry, Maine map that fans voted the best one ever built.</p>
+        <p>More projects are on the way.</p>
+        <a class="btn btn-blood" id="subscribeBtn" target="_blank" rel="noopener" href="#">Subscribe on YouTube</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><span class="logo-mini">BlackHorrorFilms</span> · Films are hosted on YouTube.</p>
+    <p class="footer-small">Sleep with the lights on.</p>
+  </footer>
+
+  <script src="films.js"></script>
+  <script src="player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
