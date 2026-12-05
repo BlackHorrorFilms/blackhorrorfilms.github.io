@@ -237,6 +237,23 @@ kbd {
   background: rgba(0, 0, 0, .8); border: 1px solid rgba(227, 32, 44, .7); color: #ff6b73;
   font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
 }
+/* ---------- trailers ---------- */
+.btn[hidden] { display: none; }
+.card { cursor: pointer; }
+.card > button.card-img { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; border-radius: 8px 8px 0 0; }
+.card-trailer {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 12px 7px 10px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .05);
+  font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; transition: background .2s, border-color .2s;
+}
+.card-trailer svg { width: 16px; height: 16px; fill: var(--blood-hi); }
+.card-trailer span { color: var(--ash); font-weight: 500; letter-spacing: .5px; }
+.card-trailer:hover { border-color: rgba(227, 32, 44, .7); background: rgba(179, 15, 26, .22); }
+.card-trailer:focus-visible { outline: 2px solid var(--blood-hi); outline-offset: 2px; }
+.now-switch { margin: 0 16px 14px 0; padding: 10px 16px; font-size: 13px; }
+.next-item.is-feature { border-color: rgba(227, 32, 44, .55); }
+.next-ep-go svg { width: 18px; height: 18px; fill: currentColor; }
+
 .card-badge-yt { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 1px; color: #fff; border-color: rgba(255, 255, 255, .35); }
 .card-badge-yt svg { width: 15px; height: 15px; fill: #ff3b3b; }
 .card.is-yt-only .card-play { background: rgba(0, 0, 0, .85); box-shadow: 0 0 40px rgba(255, 0, 0, .45); }

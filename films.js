@@ -10,6 +10,8 @@
     tagline   -> one creepy line
     synopsis  -> a short description
     tags      -> a few labels
+    trailer   -> optional: { id: "...", runtime: "0:45" } for the film's trailer
+                 (add vertical: true if the trailer is a vertical YouTube Short)
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
                    other sites (age-restricted, or embedding turned off). The site
                    then opens it on YouTube instead of in the player.
@@ -45,6 +47,7 @@ window.FILMS = [
       "Years later, the younger brother is haunted by the same thing that took his brother. " +
       "This is the edited cut, with some scenes removed to meet YouTube's guidelines.",
     tags: ["Feature Film", "Wendigo", "Creature"],
+    trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
     // YouTube has age-restricted this video, so it can't play on other websites.
     // Delete this line if the restriction is ever lifted and it will play on the site.
     youtubeOnly: true
@@ -83,7 +86,8 @@ window.FILMS = [
     synopsis:
       "Endless yellow halls. The hum of fluorescent lights. Something else is in here with you. " +
       "Our first film with a green‑screen creature, and the first of several new projects on the way.",
-    tags: ["Short Film", "Creature", "Liminal"]
+    tags: ["Short Film", "Creature", "Liminal"],
+    trailer: { id: "KMrxKP886hY", runtime: "0:45" }
   },
   {
     id: "naP67B8sMWg",
@@ -95,7 +99,8 @@ window.FILMS = [
     synopsis:
       "Like a computer virus that infects your hard drive, but instead of your hard drive, it's your brain. " +
       "Once you've seen him, you can't stop seeing him.",
-    tags: ["Short Film", "Slender Man", "Psychological"]
+    tags: ["Short Film", "Slender Man", "Psychological"],
+    trailer: { id: "CooF8HuSorE", runtime: "0:13", vertical: true }
   }
 ];
 

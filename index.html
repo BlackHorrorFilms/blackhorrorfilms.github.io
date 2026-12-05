@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -43,6 +43,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
             Watch Now
           </button>
+          <button class="btn btn-ghost" id="heroTrailer" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2l2 3h3L9 4h2l2 3h3l-2-3h2l2 3h3V5a1 1 0 0 0-1-1H4zM2 9v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9H2zm8 2.5 5 3-5 3v-6z"/></svg>
+            Watch Trailer
+          </button>
           <a class="btn btn-ghost" href="#films">All Films</a>
         </div>
         <p class="hero-meta" id="heroMeta"></p>
@@ -70,6 +74,7 @@
             <p class="now-tagline" id="nowTagline"></p>
             <p class="now-synopsis" id="nowSynopsis"></p>
             <div class="tags" id="nowTags"></div>
+            <button type="button" class="btn btn-ghost now-switch" id="nowSwitch" hidden></button>
             <a class="yt-link" id="nowYoutube" target="_blank" rel="noopener" href="#">Watch on YouTube, like &amp; comment ↗</a>
           </div>
           <aside class="up-next">
@@ -117,8 +122,8 @@
     <p class="footer-small">Sleep with the lights on.</p>
   </footer>
 
-  <script src="films.js?v=4"></script>
-  <script src="player.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="films.js?v=5"></script>
+  <script src="player.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

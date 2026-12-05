@@ -18,6 +18,19 @@
     f.synopsis = f.synopsis || s.synopsis;
     f.tags = f.tags || s.tags;
   });
+
+  // Trailers become playable entries of their own, linked back to their film.
+  var trailers = [];
+  films.forEach(function (f) {
+    if (!f.trailer || !f.trailer.id) return;
+    var name = f.series ? f.seriesInfo.title : f.title;
+    f.trailerFilm = {
+      id: f.trailer.id, isTrailer: true, parent: f, vertical: !!f.trailer.vertical,
+      title: name + " · Trailer", kind: "Official Trailer", released: f.released,
+      runtime: f.trailer.runtime || "", tagline: f.tagline, synopsis: f.synopsis, tags: f.tags
+    };
+    trailers.push(f.trailerFilm);
+  });
   function episodesOf(key) {
     return films.filter(function (f) { return f.series === key; })
       .sort(function (a, b) { return a.episode - b.episode; });
@@ -57,7 +70,13 @@
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   }
   function ytUrl(id) { return "https://www.youtube.com/watch?v=" + id; }
-  function findFilm(id) { for (var i = 0; i < films.length; i++) if (films[i].id === id) return films[i]; return null; }
+  function findFilm(id) {
+    var all = films.concat(trailers);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function displayName(f) { return f.series ? f.seriesInfo.title : f.title; }
+  var TRAILER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2l2 3h3L9 4h2l2 3h3l-2-3h2l2 3h3V5a1 1 0 0 0-1-1H4zM2 9v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9H2zm8 2.5 5 3-5 3v-6z"/></svg>';
 
   var YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>';
 
@@ -75,6 +94,11 @@
       (featured.youtubeOnly ? "  ·  Age-restricted: plays on YouTube" : "");
     if (featured.youtubeOnly) $("heroWatch").innerHTML = YT_SVG + " Watch on YouTube";
     $("heroWatch").addEventListener("click", function () { selectFilm(featured, true); });
+    if (featured.trailerFilm) {
+      var ht = $("heroTrailer");
+      ht.hidden = false;
+      ht.addEventListener("click", function () { selectFilm(featured.trailerFilm, true); });
+    }
   }
 
   function renderGrid() {
@@ -83,25 +107,31 @@
     gridItems().forEach(function (item, i) {
       if (item.series) { grid.appendChild(seriesCard(item, i)); return; }
       var f = item.film;
-      var card = el("button", "card" + (current && current.id === f.id ? " is-current" : ""));
-      card.type = "button";
+      var isCur = current && (current.id === f.id || current.parent === f);
+      var card = el("div", "card" + (isCur ? " is-current" : ""));
       card.style.setProperty("--i", i);
-      card.setAttribute("aria-label", f.youtubeOnly ? "Watch " + f.title + " on YouTube (opens in a new tab)" : "Play " + f.title);
+      var label = f.youtubeOnly ? "Watch " + f.title + " on YouTube (opens in a new tab)" : "Play " + f.title;
       if (f.youtubeOnly) card.classList.add("is-yt-only");
+      var nowText = current && current.parent === f ? "Trailer Playing" : "Now Playing";
       card.innerHTML =
-        '<div class="card-img">' +
+        '<button type="button" class="card-img" aria-label="' + esc(label) + '">' +
           '<img loading="lazy" alt="" src="' + thumb(f.id) + '" onerror="this.onerror=null;this.src=\'' + thumb(f.id, "hqdefault") + '\'">' +
           (f.youtubeOnly ? '<span class="card-badge card-badge-yt">' + YT_SVG + 'Watch on YouTube</span>' : '') +
           '<span class="card-runtime">' + esc(f.runtime) + '</span>' +
           '<span class="card-play">' + (f.youtubeOnly ? YT_SVG : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>') + '</span>' +
-          '<span class="card-now">Now Playing</span>' +
-        '</div>' +
+          '<span class="card-now">' + nowText + '</span>' +
+        '</button>' +
         '<div class="card-body">' +
           '<h3>' + esc(f.title) + '</h3>' +
           '<p class="card-kind">' + esc(f.kind) + ' · ' + new Date(f.released + "T12:00:00").getFullYear() + '</p>' +
           '<p class="card-tag">' + esc(f.tagline) + '</p>' +
+          (f.trailerFilm ? '<button type="button" class="card-trailer">' + TRAILER_SVG + 'Watch Trailer<span>' + esc(f.trailerFilm.runtime) + '</span></button>' : '') +
         '</div>';
-      card.addEventListener("click", function () { selectFilm(f, true); });
+      // Whole card plays the film, except the trailer button
+      card.addEventListener("click", function (e) {
+        if (e.target.closest(".card-trailer")) { selectFilm(f.trailerFilm, true); return; }
+        selectFilm(f, true);
+      });
       grid.appendChild(card);
     });
   }
@@ -150,8 +180,9 @@
   function nextButton(f, extra) {
     var b = el("button", "next-item" + (extra ? " " + extra : ""));
     b.type = "button";
-    var name = f.series ? f.seriesInfo.title : f.title;
+    var name = f.isTrailer ? displayName(f.parent) : displayName(f);
     var sub = f.series ? epLabel(f) + " · " + f.runtime : f.kind + " · " + f.runtime;
+    if (f.isTrailer) sub = "Trailer · " + f.runtime;
     if (f.youtubeOnly) sub += " · On YouTube ↗";
     b.innerHTML = '<img alt="" src="' + thumb(f.id, "mqdefault") + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
     b.addEventListener("click", function () { selectFilm(f, true); });
@@ -169,14 +200,21 @@
         box.appendChild(b);
       });
       box.appendChild(el("h3", "up-next-sub", "More Films"));
+    } else if (current && current.isTrailer) {
+      heading.textContent = "The Full Film";
+      box.appendChild(nextButton(current.parent, "is-feature"));
+      box.appendChild(el("h3", "up-next-sub", "More Films"));
     } else {
       heading.textContent = "Up Next";
+      if (current && current.trailerFilm) {
+        box.appendChild(nextButton(current.trailerFilm));
+      }
     }
     // Other titles: each standalone film, and each other series once (at its first episode)
     var shown = 0;
     gridItems().forEach(function (item) {
       if (item.film) {
-        if (current && item.film.id === current.id) return;
+        if (current && (item.film.id === current.id || item.film === current.parent)) return;
         box.appendChild(nextButton(item.film)); shown++;
       } else if (!current || current.series !== item.series.key) {
         box.appendChild(nextButton(item.episodes[0])); shown++;
@@ -187,10 +225,23 @@
 
   function renderNow() {
     var f = current;
-    $("nowTitle").textContent = f.series ? f.seriesInfo.title : f.title;
-    $("nowEpisode").textContent = f.series ? epLabel(f) : "";
-    $("nowEpisode").hidden = !f.series;
-    $("nowMeta").textContent = f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
+    $("nowTitle").textContent = f.isTrailer ? displayName(f.parent) : displayName(f);
+    $("nowEpisode").textContent = f.series ? epLabel(f) : f.isTrailer ? "Official Trailer" : "";
+    $("nowEpisode").hidden = !f.series && !f.isTrailer;
+    $("nowMeta").textContent = f.isTrailer
+      ? "Trailer  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
+      : f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
+    // Trailer <-> film switch button
+    var sw = $("nowSwitch");
+    var target = f.isTrailer ? f.parent : f.trailerFilm;
+    sw.hidden = !target;
+    if (target) {
+      sw.innerHTML = f.isTrailer
+        ? (target.youtubeOnly ? YT_SVG + " Watch the Film on YouTube" : PLAY_SVG + " Watch the Full Film")
+        : TRAILER_SVG + " Watch Trailer";
+      sw.className = "btn " + (f.isTrailer ? "btn-blood" : "btn-ghost") + " now-switch";
+      sw.onclick = function () { selectFilm(target, true); };
+    }
     $("nowTagline").textContent = f.tagline;
     $("nowSynopsis").textContent = f.synopsis;
     $("nowYoutube").href = ytUrl(f.id);
@@ -239,6 +290,7 @@
     if (o) o.remove();
   }
   function onFilmEnded(f) {
+    if (f.isTrailer) { trailerEnded(f); return; }
     var nxt = nextEpisode(f);
     if (!nxt) { $("nowEyebrow").textContent = "The End…"; return; }
     $("nowEyebrow").textContent = "Episode complete";
@@ -261,6 +313,26 @@
       if (b) b.textContent = secs;
       if (secs <= 0) go();
     }, 1000);
+  }
+
+  // After a trailer: offer the full film (no countdown)
+  function trailerEnded(t) {
+    var film = t.parent;
+    $("nowEyebrow").textContent = "Trailer complete";
+    cancelNextEpisode();
+    var o = el("div", "next-ep");
+    o.innerHTML =
+      '<p class="next-ep-label">Ready for the full film?</p>' +
+      '<div class="next-ep-card"><img alt="" src="' + thumb(film.id, "mqdefault") + '">' +
+        '<span><b>' + esc(displayName(film)) + '</b><small>' + esc(film.kind) + ' · ' + esc(film.runtime) + '</small></span></div>' +
+      '<div class="next-ep-actions"><button type="button" class="btn btn-blood next-ep-go">' +
+        (film.youtubeOnly ? YT_SVG + " Watch on YouTube" : PLAY_SVG + " Watch Now") + '</button>' +
+      '<button type="button" class="btn btn-ghost next-ep-cancel">Close</button></div>';
+    player.root.appendChild(o);
+    o.querySelector(".next-ep-go").addEventListener("click", function () {
+      cancelNextEpisode(); selectFilm(film, true, { noScroll: true, keepMini: true });
+    });
+    o.querySelector(".next-ep-cancel").addEventListener("click", function () { cancelNextEpisode(); });
   }
 
   function scrollToTheater() {
