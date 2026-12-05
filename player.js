@@ -305,20 +305,48 @@
     this._toast("Resolution: " + (QUALITY_LABELS[q] || q));
     this._renderQuality();
   };
+  HorrorPlayer.prototype._nativeFsEl = function () {
+    return this.doc.fullscreenElement || this.doc.webkitFullscreenElement || null;
+  };
+  // Window-filling fallback, used when the browser can't or won't go fullscreen
+  // (iPhone Safari, some embedded browsers, pop-out windows).
+  HorrorPlayer.prototype._setPseudoFs = function (on) {
+    this.root.classList.toggle("hp-pseudo-fs", on);
+    this.doc.documentElement.classList.toggle("hp-fs-lock", on);
+    this._renderFs();
+  };
   HorrorPlayer.prototype.toggleFullscreen = function () {
-    var d = this.doc, el = this.root;
-    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
-    if (this.root.classList.contains("hp-pseudo-fs")) { this.root.classList.remove("hp-pseudo-fs"); this._renderFs(); return; }
-    if (fsEl) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    var self = this, d = this.doc, el = this.root;
+    this.win.clearTimeout(this._timers.fsWait);
+    if (this.root.classList.contains("hp-pseudo-fs")) { this._setPseudoFs(false); return; }
+    if (this._nativeFsEl()) {
+      var exit = d.exitFullscreen || d.webkitExitFullscreen;
+      if (exit) { var r = exit.call(d); if (r && r.catch) r.catch(function () {}); }
+      return;
+    }
     if (this.mini) this.setMini(false);
-    var req = el.requestFullscreen || el.webkitRequestFullscreen;
-    var self = this;
-    if (req) {
-      try {
-        var p = req.call(el);
-        if (p && p.catch) p.catch(function () { self.root.classList.add("hp-pseudo-fs"); self._renderFs(); });
-      } catch (e) { this.root.classList.add("hp-pseudo-fs"); this._renderFs(); }
-    } else { this.root.classList.add("hp-pseudo-fs"); this._renderFs(); }
+    var req = (d.fullscreenEnabled !== false || d.webkitFullscreenEnabled) && (el.requestFullscreen || el.webkitRequestFullscreen);
+    if (!req || this.opts.inPip) { this._setPseudoFs(true); return; }
+    var fallback = function () {
+      self.win.clearTimeout(self._timers.fsWait);
+      if (!self._nativeFsEl()) self._setPseudoFs(true);
+    };
+    try {
+      var p = req.call(el, { navigationUI: "hide" });
+      if (p && p.then) p.then(function () { self._lockLandscape(); }, fallback);
+    } catch (e) { fallback(); return; }
+    // Some browsers never answer the request; don't leave the viewer waiting.
+    this._timers.fsWait = this.win.setTimeout(fallback, 1500);
+  };
+  // On phones, turn to landscape while fullscreen (where the browser allows it)
+  HorrorPlayer.prototype._lockLandscape = function () {
+    try {
+      var o = this.win.screen && this.win.screen.orientation;
+      if (o && o.lock && this.win.matchMedia("(pointer: coarse)").matches) o.lock("landscape").catch(function () {});
+    } catch (e) { /* not supported */ }
+  };
+  HorrorPlayer.prototype._unlockOrientation = function () {
+    try { var o = this.win.screen && this.win.screen.orientation; if (o && o.unlock) o.unlock(); } catch (e) { /* not supported */ }
   };
   HorrorPlayer.prototype.setMini = function (on) {
     this.mini = !!on;
@@ -337,6 +365,7 @@
   HorrorPlayer.prototype.destroy = function () {
     for (var k in this._timers) { this.win.clearInterval(this._timers[k]); this.win.clearTimeout(this._timers[k]); }
     if (this._unbind) this._unbind();
+    this.doc.documentElement.classList.remove("hp-fs-lock");
     try { if (this.yt && this.yt.destroy) this.yt.destroy(); } catch (e) { /* window already gone */ }
   };
 
@@ -543,7 +572,15 @@
     on(q(".hp-controls"), "pointerleave", function () { self._hoverControls = false; });
 
     // Fullscreen changes
-    var fsHandler = function () { self._renderFs(); };
+    var fsHandler = function () {
+      var native = self._nativeFsEl() === self.root;
+      if (native) {
+        // A late "yes" from the browser: switch from the fallback to real fullscreen
+        self.win.clearTimeout(self._timers.fsWait);
+        if (self.root.classList.contains("hp-pseudo-fs")) self._setPseudoFs(false);
+      } else self._unlockOrientation();
+      self._renderFs();
+    };
     on(doc, "fullscreenchange", fsHandler);
     on(doc, "webkitfullscreenchange", fsHandler);
 

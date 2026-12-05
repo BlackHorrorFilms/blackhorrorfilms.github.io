@@ -478,7 +478,12 @@ kbd {
 /* fullscreen */
 .hp:fullscreen { width: 100%; height: 100%; border-radius: 0; }
 .hp:-webkit-full-screen { width: 100%; height: 100%; }
-.hp.hp-pseudo-fs { position: fixed !important; inset: 0 !important; z-index: 9999; width: 100vw; height: 100vh; }
+.hp.hp-pseudo-fs {
+  position: fixed !important; inset: 0 !important; z-index: 9999; width: 100vw; height: 100vh; height: 100dvh;
+  border-radius: 0; border: 0; aspect-ratio: auto;
+}
+html.hp-fs-lock, html.hp-fs-lock body { overflow: hidden; }
+.hp.hp-inpip .hp-fs { display: none; }
 .hp.is-fs .hp-controls { padding: 60px 26px 16px; }
 .hp.is-fs .hp-btn { width: 48px; height: 48px; }
 .hp.is-fs .hp-btn svg { width: 28px; height: 28px; }
