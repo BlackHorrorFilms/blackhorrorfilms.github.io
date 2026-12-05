@@ -83,8 +83,18 @@
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   }
   function ytUrl(id) { return "https://www.youtube.com/watch?v=" + id; }
+  // Sneak peek at the next project: playable, but kept out of the film lists
+  var SP = window.SNEAK_PEEK;
+  var peek = SP && SP.id ? {
+    id: SP.id, isPeek: true, project: SP.project,
+    title: SP.project + " · Sneak Peek", kind: "Sneak Peek", label: SP.label || "Sneak Peek",
+    status: SP.status || "Coming Soon", released: SP.released, runtime: SP.runtime || "",
+    tagline: SP.tagline || "", synopsis: SP.synopsis || "", tags: SP.tags || [],
+    youtubeOnly: !!SP.youtubeOnly
+  } : null;
+
   function findFilm(id) {
-    var all = films.concat(trailers);
+    var all = films.concat(trailers, peek ? [peek] : []);
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
@@ -92,6 +102,29 @@
   var TRAILER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2l2 3h3L9 4h2l2 3h3l-2-3h2l2 3h3V5a1 1 0 0 0-1-1H4zM2 9v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9H2zm8 2.5 5 3-5 3v-6z"/></svg>';
 
   var YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>';
+
+  /* ---------- sneak peek section ---------- */
+  if (peek) {
+    $("peek").hidden = false;
+    $("peekImg").src = thumb(peek.id);
+    $("peekImg").onerror = function () { this.onerror = null; this.src = thumb(peek.id, "hqdefault"); };
+    $("peekRuntime").textContent = peek.runtime;
+    $("peekStatus").textContent = peek.status;
+    $("peekTitle").textContent = peek.project;
+    $("peekTitle").setAttribute("data-text", peek.project);
+    $("peekLabel").textContent = peek.label;
+    $("peekTagline").textContent = peek.tagline;
+    $("peekSynopsis").textContent = peek.synopsis;
+    $("peekPlay").setAttribute("aria-label", (peek.youtubeOnly ? "Watch on YouTube (opens in a new tab): " : "Play the sneak peek: ") + peek.project + ", " + peek.label);
+    if (peek.youtubeOnly) {
+      $("peekWatch").innerHTML = YT_SVG + " Watch on YouTube";
+      document.querySelector(".peek-play").innerHTML = YT_SVG;
+      document.querySelector(".peek-play").classList.add("is-yt");
+    }
+    var playPeek = function () { selectFilm(peek, true); };
+    $("peekPlay").addEventListener("click", playPeek);
+    $("peekWatch").addEventListener("click", playPeek);
+  }
 
   /* ---------- static content ---------- */
   $("navYoutube").href = channel.url;
@@ -247,10 +280,12 @@
 
   function renderNow() {
     var f = current;
-    $("nowTitle").textContent = f.isTrailer ? displayName(f.parent) : displayName(f);
-    $("nowEpisode").textContent = f.series ? epLabel(f) : f.isTrailer ? "Official Trailer" : "";
-    $("nowEpisode").hidden = !f.series && !f.isTrailer;
-    $("nowMeta").textContent = f.isTrailer
+    $("nowTitle").textContent = f.isPeek ? f.project : f.isTrailer ? displayName(f.parent) : displayName(f);
+    $("nowEpisode").textContent = f.isPeek ? "Sneak Peek: " + f.label : f.series ? epLabel(f) : f.isTrailer ? "Official Trailer" : "";
+    $("nowEpisode").hidden = !f.series && !f.isTrailer && !f.isPeek;
+    $("nowMeta").textContent = f.isPeek
+      ? "Next project  ·  " + f.status + "  ·  " + f.runtime
+      : f.isTrailer
       ? "Trailer  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
       : f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
     // Trailer <-> film switch button
@@ -313,6 +348,7 @@
   }
   function onFilmEnded(f) {
     if (f.isTrailer) { trailerEnded(f); return; }
+    if (f.isPeek) { $("nowEyebrow").textContent = "Coming soon…"; return; }
     var nxt = nextEpisode(f);
     if (!nxt) { $("nowEyebrow").textContent = "The End…"; return; }
     $("nowEyebrow").textContent = "Episode complete";

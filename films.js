@@ -104,6 +104,27 @@ window.FILMS = [
   }
 ];
 
+/*
+  SNEAK PEEK: a teaser for the next project, shown in its own "Sneak Peek" section.
+  It isn't listed with the films. Change or delete this block when the project is out.
+*/
+window.SNEAK_PEEK = {
+  id: "Wr6COtAo060",
+  project: "IT: Return to Derry",
+  label: "Official Opening Credits",
+  status: "Coming Soon",
+  released: "2026-10-27",
+  runtime: "1:13",
+  tagline: "Some towns never let you leave.",
+  synopsis:
+    "The next BlackHorrorFilms project. These are its official opening credits, " +
+    "and the crew thinks it's their best intro yet.",
+  tags: ["Coming Soon", "Next Project", "Derry"],
+  // YouTube doesn't allow this video to play on other websites (likely the music),
+  // so the sneak peek opens on YouTube. Delete this line if that changes.
+  youtubeOnly: true
+};
+
 window.CHANNEL = {
   name: "BlackHorrorFilms",
   url: "https://www.youtube.com/@BlackHorrorFilms",
