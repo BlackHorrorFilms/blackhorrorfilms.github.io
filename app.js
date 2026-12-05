@@ -56,7 +56,20 @@
     });
     return items;
   }
-  var featured = films[0];
+  // Featured ("Now Showing") title: a random film or series on every visit,
+  // never the same one twice in a row. A series is featured from episode 1.
+  var featuredItem = (function () {
+    var items = gridItems();
+    if (!items.length) return null;
+    var key = function (it) { return it.film ? it.film.id : "series:" + it.series.key; };
+    var last = null;
+    try { last = localStorage.getItem("bhf.lastFeatured"); } catch (e) { /* storage blocked */ }
+    var pool = items.length > 1 ? items.filter(function (it) { return key(it) !== last; }) : items;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    try { localStorage.setItem("bhf.lastFeatured", key(pick)); } catch (e) { /* storage blocked */ }
+    return pick;
+  })();
+  var featured = featuredItem && (featuredItem.film || featuredItem.episodes[0]);
   var current = null;
   var player = null;
   var pip = null; // { win, player }
@@ -86,12 +99,21 @@
 
   if (featured) {
     $("heroBg").style.backgroundImage = 'url("' + thumb(featured.id) + '")';
-    $("heroTitle").textContent = featured.title;
-    $("heroTitle").setAttribute("data-text", featured.title);
-    $("heroKind").textContent = featured.kind;
-    $("heroTagline").textContent = featured.tagline;
-    $("heroMeta").textContent = niceDate(featured.released) + "  ·  " + featured.runtime +
-      (featured.youtubeOnly ? "  ·  Age-restricted: plays on YouTube" : "");
+    var heroName = displayName(featured);
+    $("heroTitle").textContent = heroName;
+    $("heroTitle").setAttribute("data-text", heroName);
+    if (featured.series) {
+      var eps = featuredItem.episodes;
+      $("heroKind").textContent = featured.seriesInfo.kind;
+      $("heroTagline").textContent = featured.seriesInfo.tagline;
+      $("heroMeta").textContent = eps.length + (eps.length === 1 ? " Episode" : " Episodes") + "  ·  Starts with " + epLabel(featured);
+      $("heroWatch").lastChild.textContent = " Watch Episode " + featured.episode;
+    } else {
+      $("heroKind").textContent = featured.kind;
+      $("heroTagline").textContent = featured.tagline;
+      $("heroMeta").textContent = niceDate(featured.released) + "  ·  " + featured.runtime +
+        (featured.youtubeOnly ? "  ·  Age-restricted: plays on YouTube" : "");
+    }
     if (featured.youtubeOnly) $("heroWatch").innerHTML = YT_SVG + " Watch on YouTube";
     $("heroWatch").addEventListener("click", function () { selectFilm(featured, true); });
     if (featured.trailerFilm) {
@@ -417,7 +439,9 @@
   if (!start || start.youtubeOnly) {
     if (m && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     m = null;
-    start = films.filter(function (f) { return !f.youtubeOnly; })[0];
+    // Ready the featured film in the theater (its trailer if YouTube won't let it play here)
+    start = featured && (!featured.youtubeOnly ? featured : featured.trailerFilm);
+    if (!start) start = films.filter(function (f) { return !f.youtubeOnly; })[0];
   }
   if (start) selectFilm(start, false, { noScroll: !m, noHash: !m });
   if (m) setTimeout(scrollToTheater, 200);
