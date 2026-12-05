@@ -17,6 +17,8 @@
     large: "480", medium: "360", small: "240", tiny: "144"
   };
   var DEFAULT_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  // Same numbers YouTube uses for its player states
+  var S = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
 
   var ICONS = {
     play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -119,6 +121,69 @@
     return win.__bhfYT;
   }
 
+  // Full address of a film's own video file (so it also works inside the pop-out window)
+  function fileUrl(film) { return new URL(film.file, window.location.href).href; }
+
+  /* A video file hosted on the site, played in a plain <video> element.
+     It answers the same calls as the YouTube player, so every control works the same. */
+  function FilePlayer(container, src, o) {
+    var doc = container.ownerDocument, v = doc.createElement("video"), self = this, readySent = false;
+    this.v = v;
+    this.state = S.UNSTARTED;
+    v.preload = "auto";
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    v.disableRemotePlayback = true;
+    container.appendChild(v);
+    function set(st) { self.state = st; if (o.onState) o.onState(st); }
+    v.addEventListener("playing", function () { set(S.PLAYING); });
+    v.addEventListener("pause", function () { if (!v.ended) set(S.PAUSED); });
+    v.addEventListener("waiting", function () { if (!v.paused) set(S.BUFFERING); });
+    v.addEventListener("ended", function () { set(S.ENDED); });
+    v.addEventListener("ratechange", function () { if (o.onRate) o.onRate(); });
+    v.addEventListener("loadedmetadata", function () {
+      if (self._start) { try { v.currentTime = self._start; } catch (e) { /* ignore */ } self._start = 0; }
+      if (o.onMeta) o.onMeta();
+      if (!readySent) { readySent = true; if (o.onReady) o.onReady(); }
+      if (self._auto) { self._auto = false; self.playVideo(); }
+    });
+    v.addEventListener("error", function () { if (o.onError) o.onError(); });
+    this.loadFile(src, o.start || 0, !!o.autoplay);
+  }
+  FilePlayer.prototype.loadFile = function (src, start, autoplay) {
+    this._start = start || 0;
+    this._auto = !!autoplay;
+    this.state = S.UNSTARTED;
+    this.v.src = src;
+    this.v.load();
+  };
+  FilePlayer.prototype.playVideo = function () {
+    var self = this, p = this.v.play();
+    // Browsers may block sound-on autoplay until the viewer clicks: just wait for that click.
+    if (p && p.catch) p.catch(function () { if (self.v.paused) { self.state = S.PAUSED; self.v.dispatchEvent(new Event("pause")); } });
+  };
+  FilePlayer.prototype.pauseVideo = function () { this.v.pause(); };
+  FilePlayer.prototype.seekTo = function (t) { try { this.v.currentTime = t; } catch (e) { /* not loaded yet */ } };
+  FilePlayer.prototype.getCurrentTime = function () { return this.v.currentTime || 0; };
+  FilePlayer.prototype.getDuration = function () { var d = this.v.duration; return isFinite(d) ? d : 0; };
+  FilePlayer.prototype.getPlayerState = function () { return this.state; };
+  FilePlayer.prototype.setVolume = function (n) { this.v.volume = clamp(n, 0, 100) / 100; };
+  FilePlayer.prototype.mute = function () { this.v.muted = true; };
+  FilePlayer.prototype.unMute = function () { this.v.muted = false; };
+  FilePlayer.prototype.setPlaybackRate = function (r) { this.v.playbackRate = r; };
+  FilePlayer.prototype.getPlaybackRate = function () { return this.v.playbackRate; };
+  FilePlayer.prototype.getAvailablePlaybackRates = function () { return DEFAULT_RATES; };
+  FilePlayer.prototype.getVideoLoadedFraction = function () {
+    var b = this.v.buffered, d = this.getDuration();
+    return b && b.length && d ? b.end(b.length - 1) / d : 0;
+  };
+  FilePlayer.prototype.videoHeight = function () { return this.v.videoHeight || 0; };
+  FilePlayer.prototype.destroy = function () {
+    try { this.v.pause(); this.v.removeAttribute("src"); this.v.load(); } catch (e) { /* ignore */ }
+    if (this.v.parentNode) this.v.parentNode.removeChild(this.v);
+  };
+
   function HorrorPlayer(root, opts) {
     this.root = root;
     this.opts = opts || {};
@@ -145,24 +210,57 @@
     this._bind();
     this._setPoster(this.film);
     this._renderVolume();
-    this.root.classList.add("is-loading");
-
-    var self = this;
-    loadYouTubeAPI(this.win).then(function (YT) { self._create(YT); }, function (err) { self._showError(err.message); });
+    this._startBackend(this.film, { start: this.opts.start, autoplay: this.opts.autoplay });
   }
 
-  HorrorPlayer.prototype._create = function (YT) {
+  /* Films are played either by YouTube or, when a film has its own `file`, by a plain
+     video element. This sets up the right one (and tears down the other). */
+  HorrorPlayer.prototype._startBackend = function (film, o) {
+    var self = this, token = {};
+    this._backendToken = token;
+    this.win.clearInterval(this._timers.tick);
+    try { if (this.yt && this.yt.destroy) this.yt.destroy(); } catch (e) { /* ignore */ }
+    this.yt = null;
+    this.ready = false;
+    this._pending = null;
+    this._startOpts = o || {};
+    this._isFile = !!film.file;
+    this.root.classList.toggle("is-file", this._isFile);
+    this.root.classList.add("is-loading");
+    this._q(".hp-stage").innerHTML = '<div class="hp-frame"></div>';
+    if (this._isFile) { this._createFile(film, this._startOpts); return; }
+    loadYouTubeAPI(this.win).then(function (YT) {
+      if (self._backendToken === token) self._create(YT, film, self._startOpts);
+    }, function (err) { self._showError(err.message); });
+  };
+
+  HorrorPlayer.prototype._createFile = function (film, o) {
+    var self = this;
+    this.yt = new FilePlayer(this._q(".hp-frame"), fileUrl(film), {
+      start: o.start, autoplay: o.autoplay,
+      onReady: function () { self._onReady(); },
+      onState: function (s) { self._onState(s); },
+      onRate: function () { self._renderSpeed(); },
+      onMeta: function () { self._renderQuality(); },
+      onError: function () {
+        self._showError("This film couldn't be loaded right now." + (self.film.id
+          ? ' <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + self.film.id + '">Watch it on YouTube</a>' : ""));
+      }
+    });
+  };
+
+  HorrorPlayer.prototype._create = function (YT, film, o) {
     var self = this;
     this.YT = YT;
-    var start = Math.floor(this.opts.start || 0);
+    var start = Math.floor(o.start || 0);
     this.yt = new YT.Player(this._q(".hp-frame"), {
       width: "100%",
       height: "100%",
-      videoId: this.film.id,
+      videoId: film.id,
       playerVars: {
         controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1,
         iv_load_policy: 3, cc_load_policy: 0, start: start,
-        autoplay: this.opts.autoplay ? 1 : 0,
+        autoplay: o.autoplay ? 1 : 0,
         origin: window.location.origin
       },
       events: {
@@ -182,17 +280,18 @@
     this.root.classList.remove("is-loading");
     this.yt.setVolume(this.volume);
     if (this.muted) this.yt.mute(); else this.yt.unMute();
-    if (this.opts.autoplay) this.started = true;
+    if (this._startOpts && this._startOpts.autoplay) this.started = true;
     this._applyQuality();
     this._renderSpeed();
     this._renderQuality();
     this._tick();
+    this.win.clearInterval(this._timers.tick);
     this._timers.tick = this.win.setInterval(function () { self._tick(); }, 200);
     if (this._pending) { var p = this._pending; this._pending = null; this.load(p.film, p.opts); }
   };
 
   HorrorPlayer.prototype._onState = function (s) {
-    var S = this.YT.PlayerState, r = this.root.classList;
+    var r = this.root.classList;
     r.toggle("is-playing", s === S.PLAYING);
     r.toggle("is-buffering", s === S.BUFFERING);
     r.toggle("is-ended", s === S.ENDED);
@@ -328,6 +427,18 @@
   /* ---------- public API ---------- */
   HorrorPlayer.prototype.load = function (film, opts) {
     opts = opts || {};
+    if (!!film.file !== this._isFile) {
+      // Switching between a YouTube film and a film hosted on the site
+      this.film = film;
+      this.started = !!opts.autoplay;
+      this._q(".hp-error").hidden = true;
+      this.root.classList.remove("is-ended", "has-started", "is-playing");
+      this._setPoster(film);
+      this._resetCaptions();
+      this._startBackend(film, opts);
+      if (opts.autoplay) this.root.classList.add("has-started");
+      return;
+    }
     if (!this.ready) { this.film = film; this._pending = { film: film, opts: opts }; this._setPoster(film); return; }
     this.film = film;
     this.started = !!opts.autoplay;
@@ -335,9 +446,14 @@
     this.root.classList.remove("is-ended", "has-started", "is-playing");
     this._setPoster(film);
     this._resetCaptions();
-    var args = { videoId: film.id, startSeconds: opts.start || 0 };
-    if (opts.autoplay) { this.yt.loadVideoById(args); this.root.classList.add("has-started"); }
-    else this.yt.cueVideoById(args);
+    if (this._isFile) {
+      this.yt.loadFile(fileUrl(film), opts.start || 0, !!opts.autoplay);
+      if (opts.autoplay) this.root.classList.add("has-started");
+    } else {
+      var args = { videoId: film.id, startSeconds: opts.start || 0 };
+      if (opts.autoplay) { this.yt.loadVideoById(args); this.root.classList.add("has-started"); }
+      else this.yt.cueVideoById(args);
+    }
     this._applyQuality();
     this._tick();
   };
@@ -350,7 +466,7 @@
   };
   HorrorPlayer.prototype.pause = function () { if (this.ready) this.yt.pauseVideo(); };
   HorrorPlayer.prototype.isPlaying = function () {
-    return this.ready && this.yt.getPlayerState && this.yt.getPlayerState() === this.YT.PlayerState.PLAYING;
+    return this.ready && this.yt.getPlayerState && this.yt.getPlayerState() === S.PLAYING;
   };
   HorrorPlayer.prototype.toggle = function () { if (this.isPlaying()) this.pause(); else this.play(); };
   HorrorPlayer.prototype.getTime = function () { return this.ready && this.yt.getCurrentTime ? this.yt.getCurrentTime() || 0 : 0; };
@@ -529,6 +645,22 @@
   };
   HorrorPlayer.prototype._renderQuality = function () {
     var self = this;
+    if (this._isFile) {
+      // A film hosted on the site has one resolution: the original file.
+      var h = this.yt && this.yt.videoHeight ? this.yt.videoHeight() : 0;
+      this._q(".hp-qualbtn span").textContent = h ? String(h) : "HD";
+      this.root.classList.toggle("is-hd", h >= 720);
+      var fl = this._q(".hp-qualmenu .hp-menu-list");
+      fl.innerHTML = "";
+      var only = this.doc.createElement("button");
+      only.type = "button";
+      only.className = "hp-item is-on";
+      only.textContent = (h ? h + "p" : "Original") + " (original)";
+      only.addEventListener("click", function () { self._closeMenus(); });
+      fl.appendChild(only);
+      this._q(".hp-qualmenu .hp-menu-note").textContent = "This film plays straight from the site, always at its original quality.";
+      return;
+    }
     var actual = this.ready && this.yt.getPlaybackQuality ? this.yt.getPlaybackQuality() : "unknown";
     var levels = this.ready && this.yt.getAvailableQualityLevels ? this.yt.getAvailableQualityLevels() : [];
     levels = (levels || []).filter(function (l) { return l !== "auto"; });

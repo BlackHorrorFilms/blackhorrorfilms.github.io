@@ -13,6 +13,10 @@
     trailer   -> optional: { id: "...", runtime: "0:45" } for the film's trailer
                  (add vertical: true if the trailer is a vertical YouTube Short)
     imdb      -> optional: the film's IMDb page, shows a "View on IMDb" button
+    file      -> optional: a video file in the site's "videos" folder, e.g. "videos/my-film.mp4".
+                 The site then plays that file instead of the YouTube video (the YouTube
+                 id is still used for the thumbnail and the "Watch on YouTube" link).
+                 Use MP4 (H.264) and keep each file under 100 MB, GitHub's limit.
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
                    other sites (age-restricted, or embedding turned off). The site
                    then opens it on YouTube instead of in the player.
@@ -59,6 +63,7 @@ window.FILMS = [
     series: "the-locust",
     episode: 2,
     title: "Episode Two",
+    file: "videos/locust-episode-2.mp4",
     released: "2025-09-22",
     runtime: "3:48",
     tagline: "There's always an end, and there's always death.",

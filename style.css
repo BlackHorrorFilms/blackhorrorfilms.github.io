@@ -405,6 +405,8 @@ kbd {
 .screen > .hp { position: absolute; inset: 0; }
 .hp-stage, .hp-click { position: absolute; inset: 0; }
 .hp-stage iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+.hp-stage .hp-frame { width: 100%; height: 100%; }
+.hp-stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; pointer-events: none; }
 .hp-click { z-index: 2; cursor: pointer; }
 .hp.controls-hidden, .hp.controls-hidden .hp-click { cursor: none; }
 
