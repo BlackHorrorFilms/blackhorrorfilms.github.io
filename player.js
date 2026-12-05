@@ -210,7 +210,7 @@
 
   HorrorPlayer.prototype._onError = function (code) {
     var msg = "This film can't be played here right now.";
-    if (code === 101 || code === 150 || code === 153) msg = "Embedding is turned off for this video.";
+    if (code === 101 || code === 150 || code === 153) msg = "YouTube only lets this film play on YouTube (it may be age-restricted).";
     if (code === 100) msg = "This video was removed or made private.";
     this._showError(msg + ' <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' +
       this.film.id + '">Watch it on YouTube</a>');

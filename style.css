@@ -187,7 +187,7 @@ kbd {
 .section-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5vw, 62px); letter-spacing: 2px; line-height: 1; }
 .section-title::first-letter { color: var(--blood-hi); }
 .section-sub { margin: 8px 0 0; font-family: var(--type); color: var(--ash); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 26px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 26px; align-items: start; }
 .card {
   display: block; padding: 0; text-align: left; cursor: pointer; background: var(--panel);
   border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
@@ -237,6 +237,10 @@ kbd {
   background: rgba(0, 0, 0, .8); border: 1px solid rgba(227, 32, 44, .7); color: #ff6b73;
   font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
 }
+.card-badge-yt { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 1px; color: #fff; border-color: rgba(255, 255, 255, .35); }
+.card-badge-yt svg { width: 15px; height: 15px; fill: #ff3b3b; }
+.card.is-yt-only .card-play { background: rgba(0, 0, 0, .85); box-shadow: 0 0 40px rgba(255, 0, 0, .45); }
+.card.is-yt-only .card-play svg { width: 34px; height: 34px; fill: #ff2a2a; margin-left: 0; }
 .ep-list { list-style: none; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
 .ep-row {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 1px solid transparent;

@@ -10,6 +10,9 @@
     tagline   -> one creepy line
     synopsis  -> a short description
     tags      -> a few labels
+    youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
+                   other sites (age-restricted, or embedding turned off). The site
+                   then opens it on YouTube instead of in the player.
 
   SERIES: a film can be an episode of a series. Give it
     series    -> the series key from window.SERIES below (e.g. "the-locust")
@@ -30,6 +33,22 @@ window.SERIES = {
 };
 
 window.FILMS = [
+  {
+    id: "y_RmQXVsaMs",
+    title: "The Mourning Hill",
+    kind: "Feature Film · A Wendigo Film",
+    released: "2026-09-25",
+    runtime: "1:00:16",
+    tagline: "What took his brother never stopped hunting.",
+    synopsis:
+      "In 1995, a young boy and his brother go out hunting, and something ambushes them in the woods. " +
+      "Years later, the younger brother is haunted by the same thing that took his brother. " +
+      "This is the edited cut, with some scenes removed to meet YouTube's guidelines.",
+    tags: ["Feature Film", "Wendigo", "Creature"],
+    // YouTube has age-restricted this video, so it can't play on other websites.
+    // Delete this line if the restriction is ever lifted and it will play on the site.
+    youtubeOnly: true
+  },
   {
     id: "KK4K2Zpvtvw",
     series: "the-locust",

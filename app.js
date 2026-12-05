@@ -59,6 +59,8 @@
   function ytUrl(id) { return "https://www.youtube.com/watch?v=" + id; }
   function findFilm(id) { for (var i = 0; i < films.length; i++) if (films[i].id === id) return films[i]; return null; }
 
+  var YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>';
+
   /* ---------- static content ---------- */
   $("navYoutube").href = channel.url;
   $("subscribeBtn").href = channel.subscribeUrl || channel.url;
@@ -69,7 +71,9 @@
     $("heroTitle").setAttribute("data-text", featured.title);
     $("heroKind").textContent = featured.kind;
     $("heroTagline").textContent = featured.tagline;
-    $("heroMeta").textContent = niceDate(featured.released) + "  ·  " + featured.runtime;
+    $("heroMeta").textContent = niceDate(featured.released) + "  ·  " + featured.runtime +
+      (featured.youtubeOnly ? "  ·  Age-restricted: plays on YouTube" : "");
+    if (featured.youtubeOnly) $("heroWatch").innerHTML = YT_SVG + " Watch on YouTube";
     $("heroWatch").addEventListener("click", function () { selectFilm(featured, true); });
   }
 
@@ -82,12 +86,14 @@
       var card = el("button", "card" + (current && current.id === f.id ? " is-current" : ""));
       card.type = "button";
       card.style.setProperty("--i", i);
-      card.setAttribute("aria-label", "Play " + f.title);
+      card.setAttribute("aria-label", f.youtubeOnly ? "Watch " + f.title + " on YouTube (opens in a new tab)" : "Play " + f.title);
+      if (f.youtubeOnly) card.classList.add("is-yt-only");
       card.innerHTML =
         '<div class="card-img">' +
           '<img loading="lazy" alt="" src="' + thumb(f.id) + '" onerror="this.onerror=null;this.src=\'' + thumb(f.id, "hqdefault") + '\'">' +
+          (f.youtubeOnly ? '<span class="card-badge card-badge-yt">' + YT_SVG + 'Watch on YouTube</span>' : '') +
           '<span class="card-runtime">' + esc(f.runtime) + '</span>' +
-          '<span class="card-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>' +
+          '<span class="card-play">' + (f.youtubeOnly ? YT_SVG : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>') + '</span>' +
           '<span class="card-now">Now Playing</span>' +
         '</div>' +
         '<div class="card-body">' +
@@ -146,6 +152,7 @@
     b.type = "button";
     var name = f.series ? f.seriesInfo.title : f.title;
     var sub = f.series ? epLabel(f) + " · " + f.runtime : f.kind + " · " + f.runtime;
+    if (f.youtubeOnly) sub += " · On YouTube ↗";
     b.innerHTML = '<img alt="" src="' + thumb(f.id, "mqdefault") + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
     b.addEventListener("click", function () { selectFilm(f, true); });
     return b;
@@ -196,6 +203,11 @@
   /* ---------- player ---------- */
   function selectFilm(f, autoplay, opts) {
     opts = opts || {};
+    if (f.youtubeOnly) {
+      // YouTube won't play this one on other sites, so open it there
+      if (autoplay) window.open(ytUrl(f.id), "_blank", "noopener");
+      return;
+    }
     if (pip) closePip(true);
     current = f;
     renderNow(); renderUpNext(); renderGrid();
@@ -329,7 +341,12 @@
   /* ---------- start ---------- */
   renderGrid();
   var m = /film=([\w-]{11})/.exec(location.hash);
-  var start = (m && findFilm(m[1])) || featured;
+  var start = m && findFilm(m[1]);
+  if (!start || start.youtubeOnly) {
+    if (m && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    m = null;
+    start = films.filter(function (f) { return !f.youtubeOnly; })[0];
+  }
   if (start) selectFilm(start, false, { noScroll: !m, noHash: !m });
   if (m) setTimeout(scrollToTheater, 200);
 })();
