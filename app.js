@@ -149,6 +149,7 @@
     }
     if (featured.youtubeOnly) $("heroWatch").innerHTML = YT_SVG + " Watch on YouTube";
     $("heroWatch").addEventListener("click", function () { selectFilm(featured, true); });
+    if (featured.imdb) { $("heroImdb").href = featured.imdb; $("heroImdb").hidden = false; }
     if (featured.trailerFilm) {
       var ht = $("heroTrailer");
       ht.hidden = false;
@@ -180,10 +181,14 @@
           '<h3>' + esc(f.title) + '</h3>' +
           '<p class="card-kind">' + esc(f.kind) + ' · ' + new Date(f.released + "T12:00:00").getFullYear() + '</p>' +
           '<p class="card-tag">' + esc(f.tagline) + '</p>' +
+          ((f.trailerFilm || f.imdb) ? '<div class="card-actions">' : '') +
           (f.trailerFilm ? '<button type="button" class="card-trailer">' + TRAILER_SVG + 'Watch Trailer<span>' + esc(f.trailerFilm.runtime) + '</span></button>' : '') +
+          (f.imdb ? '<a class="card-imdb" href="' + esc(f.imdb) + '" target="_blank" rel="noopener" aria-label="View ' + esc(f.title) + ' on IMDb (opens in a new tab)"><span class="imdb-logo">IMDb</span></a>' : '') +
+          ((f.trailerFilm || f.imdb) ? '</div>' : '') +
         '</div>';
       // Whole card plays the film, except the trailer button
       card.addEventListener("click", function (e) {
+        if (e.target.closest(".card-imdb")) return; // plain link to IMDb
         if (e.target.closest(".card-trailer")) { selectFilm(f.trailerFilm, true); return; }
         selectFilm(f, true);
       });
@@ -288,6 +293,10 @@
       : f.isTrailer
       ? "Trailer  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
       : f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
+    // IMDb page of the film (also while its trailer plays)
+    var imdbFilm = f.isTrailer ? f.parent : f;
+    $("nowImdb").hidden = !imdbFilm.imdb;
+    if (imdbFilm.imdb) $("nowImdb").href = imdbFilm.imdb;
     // Trailer <-> film switch button
     var sw = $("nowSwitch");
     var target = f.isTrailer ? f.parent : f.trailerFilm;

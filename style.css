@@ -312,6 +312,24 @@ kbd {
 .card-trailer:hover { border-color: rgba(227, 32, 44, .7); background: rgba(179, 15, 26, .22); }
 .card-trailer:focus-visible { outline: 2px solid var(--blood-hi); outline-offset: 2px; }
 .now-switch { margin: 0 16px 14px 0; padding: 10px 16px; font-size: 13px; }
+
+/* ---------- IMDb ---------- */
+.imdb-logo {
+  display: inline-block; padding: 1px 5px; border-radius: 3px; background: #f5c518; color: #000;
+  font: 900 12px/1.35 Arial, "Helvetica Neue", sans-serif; letter-spacing: -.3px; text-transform: none;
+}
+.btn-imdb { background: rgba(245, 197, 24, .08); color: var(--bone); border: 1px solid rgba(245, 197, 24, .45); }
+.btn-imdb:hover { background: rgba(245, 197, 24, .18); border-color: #f5c518; box-shadow: 0 0 22px rgba(245, 197, 24, .2); transform: translateY(-1px); }
+.btn-imdb[hidden] { display: none; }
+.now-imdb { margin: 0 16px 14px 0; padding: 10px 16px; font-size: 13px; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.card-actions .card-trailer { margin-top: 0; }
+.card-imdb {
+  display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; text-decoration: none;
+  border: 1px solid rgba(245, 197, 24, .35); background: rgba(245, 197, 24, .06); transition: background .2s, border-color .2s;
+}
+.card-imdb:hover { border-color: #f5c518; background: rgba(245, 197, 24, .16); }
+.card-imdb:focus-visible { outline: 2px solid #f5c518; outline-offset: 2px; }
 .next-item.is-feature { border-color: rgba(227, 32, 44, .55); }
 .next-ep-go svg { width: 18px; height: 18px; fill: currentColor; }
 

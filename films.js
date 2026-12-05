@@ -12,6 +12,7 @@
     tags      -> a few labels
     trailer   -> optional: { id: "...", runtime: "0:45" } for the film's trailer
                  (add vertical: true if the trailer is a vertical YouTube Short)
+    imdb      -> optional: the film's IMDb page, shows a "View on IMDb" button
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
                    other sites (age-restricted, or embedding turned off). The site
                    then opens it on YouTube instead of in the player.
@@ -48,6 +49,7 @@ window.FILMS = [
       "This is the edited cut, with some scenes removed to meet YouTube's guidelines.",
     tags: ["Feature Film", "Wendigo", "Creature"],
     trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
+    imdb: "https://www.imdb.com/title/tt50828196/",
     // YouTube has age-restricted this video, so it can't play on other websites.
     // Delete this line if the restriction is ever lifted and it will play on the site.
     youtubeOnly: true
@@ -87,7 +89,8 @@ window.FILMS = [
       "Endless yellow halls. The hum of fluorescent lights. Something else is in here with you. " +
       "Our first film with a green‑screen creature, and the first of several new projects on the way.",
     tags: ["Short Film", "Creature", "Liminal"],
-    trailer: { id: "KMrxKP886hY", runtime: "0:45" }
+    trailer: { id: "KMrxKP886hY", runtime: "0:45" },
+    imdb: "https://www.imdb.com/title/tt50901058/"
   },
   {
     id: "naP67B8sMWg",
