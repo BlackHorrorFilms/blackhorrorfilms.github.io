@@ -68,6 +68,7 @@
           '<div class="hp-time"><span class="hp-cur">0:00</span><span class="hp-sep">/</span><span class="hp-dur">0:00</span></div>' +
         '</div>' +
         '<div class="hp-right">' +
+          '<button type="button" class="hp-btn hp-txtbtn hp-cc" title="Captions (c)" aria-pressed="false" hidden>CC</button>' +
           '<div class="hp-menuwrap">' +
             '<button type="button" class="hp-btn hp-txtbtn hp-speedbtn" title="Playback speed">1×</button>' +
             '<div class="hp-menu hp-speedmenu" hidden><div class="hp-menu-h">Playback speed</div><div class="hp-menu-list"></div></div>' +
@@ -169,6 +170,7 @@
         onStateChange: function (e) { self._onState(e.data); },
         onPlaybackRateChange: function () { self._renderSpeed(); },
         onPlaybackQualityChange: function () { self._renderQuality(); },
+        onApiChange: function () { self._checkCaptions(); },
         onError: function (e) { self._onError(e.data); }
       }
     });
@@ -199,6 +201,7 @@
       r.add("has-started");
       this._renderQuality();
       this._poke();
+      if (s === S.PLAYING) this._probeCaptions();
     }
     if (s === S.PAUSED || s === S.ENDED) this._showControls();
     this._q(".hp-play").innerHTML = s === S.PLAYING ? ICONS.pause : s === S.ENDED ? ICONS.replay : ICONS.play;
@@ -223,6 +226,105 @@
     this.root.classList.remove("is-loading");
   };
 
+  /* ---------- captions ----------
+     YouTube loads captions as a player "module". We load it once per video to see
+     which caption tracks exist; the CC button only shows when there is at least one.
+     Embedded players leave YouTube's auto-generated captions out of that list, so if
+     it stays empty we ask for the English auto-captions directly and see if YouTube
+     accepts them. */
+  HorrorPlayer.prototype._captionTracks = function () {
+    try { return this.yt.getOption("captions", "tracklist") || []; } catch (e) { return []; }
+  };
+  HorrorPlayer.prototype._askAutoCaptions = function () {
+    try { this.yt.setOption("captions", "track", { languageCode: "en", kind: "asr" }); } catch (e) { /* ignore */ }
+  };
+  HorrorPlayer.prototype._autoCaptionTrack = function () {
+    try {
+      var t = this.yt.getOption("captions", "track");
+      return t && t.kind === "asr" && t.languageCode ? [t] : [];
+    } catch (e) { return []; }
+  };
+  HorrorPlayer.prototype._resetCaptions = function () {
+    this.ccTracks = null;
+    this._ccProbed = false;
+    this.win.clearInterval(this._timers.ccPoll);
+    this.win.clearInterval(this._timers.ccSet);
+    this._renderCC();
+  };
+  HorrorPlayer.prototype._probeCaptions = function () {
+    if (this._ccProbed || !this.yt || !this.yt.loadModule) return;
+    this._ccProbed = true;
+    var self = this, tries = 0;
+    try { this.yt.loadModule("captions"); } catch (e) { return; }
+    this.win.clearInterval(this._timers.ccPoll);
+    this._timers.ccPoll = this.win.setInterval(function () {
+      tries++;
+      if (tries === 8) self._askAutoCaptions(); // listed tracks usually show up well before this
+      self._checkCaptions(tries > 8);
+      if (self.ccTracks || tries > 20) {
+        self.win.clearInterval(self._timers.ccPoll);
+        if (!self.ccTracks) self._captionsOff(); // none found: make sure nothing shows
+      }
+    }, 250);
+  };
+  HorrorPlayer.prototype._checkCaptions = function (tryAuto) {
+    if (this.ccTracks || !this._ccProbed) return;
+    var tracks = this._captionTracks();
+    if (!tracks.length && tryAuto) tracks = this._autoCaptionTrack();
+    if (!tracks.length) return;
+    this.ccTracks = tracks;
+    this.ccOn = store("cc") === "1";
+    if (this.ccOn) this._captionsOn(); else this._captionsOff();
+    this._renderCC();
+  };
+  HorrorPlayer.prototype._pickTrack = function () {
+    var t = this.ccTracks || [];
+    var human = t.filter(function (x) { return x.kind !== "asr"; });
+    var pool = human.length ? human : t;
+    var en = pool.filter(function (x) { return /^en/i.test(x.languageCode); });
+    return en[0] || pool[0] || null;
+  };
+  HorrorPlayer.prototype._captionsOn = function () {
+    var track = this._pickTrack();
+    if (!track) return;
+    var self = this, tries = 0;
+    try { this.yt.loadModule("captions"); } catch (e) { return; }
+    // The module loads asynchronously: keep setting the track until it sticks.
+    this.win.clearInterval(this._timers.ccSet);
+    function apply() {
+      tries++;
+      try {
+        self.yt.setOption("captions", "track", track);
+        var cur = self.yt.getOption("captions", "track");
+        if ((cur && cur.languageCode) || tries > 20 || !self.ccOn) self.win.clearInterval(self._timers.ccSet);
+      } catch (e) { self.win.clearInterval(self._timers.ccSet); }
+    }
+    apply();
+    this._timers.ccSet = this.win.setInterval(apply, 200);
+  };
+  HorrorPlayer.prototype._captionsOff = function () {
+    this.win.clearInterval(this._timers.ccSet);
+    // Clearing the track hides captions. (Unloading the module would also work,
+    // but it makes YouTube rebuffer and jump back a few seconds.)
+    try { this.yt.setOption("captions", "track", {}); } catch (e) { /* ignore */ }
+  };
+  HorrorPlayer.prototype.toggleCaptions = function () {
+    if (!this.ccTracks) return;
+    this.ccOn = !this.ccOn;
+    store("cc", this.ccOn ? 1 : 0);
+    if (this.ccOn) this._captionsOn(); else this._captionsOff();
+    var tr = this._pickTrack();
+    this._toast(this.ccOn ? "Captions on" + (tr && tr.kind === "asr" ? " (auto-generated)" : "") : "Captions off");
+    this._renderCC();
+  };
+  HorrorPlayer.prototype._renderCC = function () {
+    var b = this._q(".hp-cc");
+    b.hidden = !this.ccTracks;
+    b.classList.toggle("is-on", !!(this.ccTracks && this.ccOn));
+    b.setAttribute("aria-pressed", this.ccTracks && this.ccOn ? "true" : "false");
+    b.title = this.ccOn ? "Turn captions off (c)" : "Turn captions on (c)";
+  };
+
   /* ---------- public API ---------- */
   HorrorPlayer.prototype.load = function (film, opts) {
     opts = opts || {};
@@ -232,6 +334,7 @@
     this._q(".hp-error").hidden = true;
     this.root.classList.remove("is-ended", "has-started", "is-playing");
     this._setPoster(film);
+    this._resetCaptions();
     var args = { videoId: film.id, startSeconds: opts.start || 0 };
     if (opts.autoplay) { this.yt.loadVideoById(args); this.root.classList.add("has-started"); }
     else this.yt.cueVideoById(args);
@@ -504,6 +607,7 @@
     on(q(".hp-back"), "click", function () { self.skip(-10); });
     on(q(".hp-fwd"), "click", function () { self.skip(10); });
     on(q(".hp-mute"), "click", function () { self.toggleMute(); });
+    on(q(".hp-cc"), "click", function () { self.toggleCaptions(); });
     on(q(".hp-volrange"), "input", function (e) { self.setVolume(+e.target.value); });
     on(q(".hp-fs"), "click", function () { self.toggleFullscreen(); });
     on(q(".hp-pop"), "click", function () { self._popClick(); });
@@ -615,6 +719,7 @@
       else if (k === "ArrowUp" && root.contains(t)) self.setVolume((self.muted ? 0 : self.volume) + 5), self._toast("Volume " + self.volume + "%");
       else if (k === "ArrowDown" && root.contains(t)) self.setVolume((self.muted ? 0 : self.volume) - 5), self._toast(self.volume ? "Volume " + self.volume + "%" : "Muted");
       else if (k === "m" || k === "M") self.toggleMute();
+      else if ((k === "c" || k === "C") && !self._q(".hp-cc").hidden) self.toggleCaptions();
       else if (k === "f" || k === "F") self.toggleFullscreen();
       else if (k === "p" || k === "P") self._popClick();
       else if (k === ">" ) self.stepRate(1);

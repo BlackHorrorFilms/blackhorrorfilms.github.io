@@ -419,6 +419,12 @@ kbd {
 .hp-txtbtn { width: auto; min-width: 40px; padding: 0 10px; border-radius: 20px; font-size: 13px; font-weight: 700; gap: 6px; display: inline-flex; align-items: center; }
 .hp-txtbtn svg { width: 20px; height: 20px; }
 .hp.is-hd .hp-qualbtn span { color: #ff6b73; }
+.hp-cc { position: relative; font-size: 12.5px; letter-spacing: .5px; border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 5px; min-width: 34px; height: 24px; padding: 0 6px; margin: 0 6px; }
+.hp-cc:hover { background: rgba(255, 255, 255, .12); }
+.hp-cc[hidden] { display: none; }
+.hp-cc.is-on { border-color: var(--hp-accent); background: rgba(227, 32, 44, .2); color: #fff; }
+.hp-cc.is-on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: -6px; height: 3px; border-radius: 2px; background: var(--hp-accent); box-shadow: 0 0 8px var(--hp-accent); }
+.hp.hp-mini .hp-cc { display: none; }
 
 /* poster */
 .hp-poster {
