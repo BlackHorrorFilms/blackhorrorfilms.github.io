@@ -251,60 +251,6 @@
     document.title = f.title + " — BlackHorrorFilms";
   }
 
-  /* ---------- scrolling film menu (top bar) ---------- */
-  var fmTrack = $("filmMenu");
-  var fmPrev = document.querySelector(".fm-prev"), fmNext = document.querySelector(".fm-next");
-  function renderFilmMenu(scrollToCurrent) {
-    fmTrack.innerHTML = "";
-    var curEl = null;
-    // Same order as the film grid, with each series' episodes kept together in order
-    var list = [];
-    gridItems().forEach(function (item) { list = list.concat(item.film ? [item.film] : item.episodes); });
-    list.forEach(function (f) {
-      var isCur = current && (current.id === f.id || current.parent === f);
-      var b = el("button", "fm-item" + (isCur ? " is-on" : "") + (f.youtubeOnly ? " is-yt" : ""));
-      b.type = "button";
-      var sub = f.series ? epLabel(f) : f.kind.split(" · ")[0];
-      b.title = f.youtubeOnly ? displayName(f) + " (opens on YouTube)" : displayName(f);
-      b.innerHTML =
-        '<span class="fm-thumb"><img alt="" loading="lazy" src="' + thumb(f.id, "mqdefault") + '">' +
-          '<i>' + esc(f.runtime) + '</i>' + (f.youtubeOnly ? '<em>' + YT_SVG + '</em>' : '') + '</span>' +
-        '<span class="fm-text"><b>' + esc(displayName(f)) + '</b><small>' + esc(sub) + '</small></span>';
-      b.addEventListener("click", function () { selectFilm(f, true); });
-      fmTrack.appendChild(b);
-      if (isCur) curEl = b;
-    });
-    if (scrollToCurrent && curEl) {
-      // Scroll only the menu itself, never the page
-      var left = curEl.offsetLeft - (fmTrack.clientWidth - curEl.offsetWidth) / 2;
-      fmTrack.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-    }
-    updateMenuArrows();
-  }
-  function updateMenuArrows() {
-    var max = fmTrack.scrollWidth - fmTrack.clientWidth;
-    fmPrev.hidden = fmTrack.scrollLeft <= 4;
-    fmNext.hidden = fmTrack.scrollLeft >= max - 4;
-    fmTrack.parentNode.classList.toggle("fade-l", !fmPrev.hidden);
-    fmTrack.parentNode.classList.toggle("fade-r", !fmNext.hidden);
-  }
-  fmPrev.addEventListener("click", function () { fmTrack.scrollBy({ left: -fmTrack.clientWidth * 0.8, behavior: "smooth" }); });
-  fmNext.addEventListener("click", function () { fmTrack.scrollBy({ left: fmTrack.clientWidth * 0.8, behavior: "smooth" }); });
-  fmTrack.addEventListener("scroll", updateMenuArrows, { passive: true });
-  window.addEventListener("resize", updateMenuArrows);
-  // A normal mouse wheel scrolls the menu sideways while hovering it
-  fmTrack.addEventListener("wheel", function (e) {
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    var max = fmTrack.scrollWidth - fmTrack.clientWidth;
-    if (max <= 0) return;
-    e.preventDefault();
-    fmTrack.scrollLeft += e.deltaY;
-  }, { passive: false });
-  // Solid header once the page is scrolled
-  function onPageScroll() { $("topbar").classList.toggle("is-scrolled", window.pageYOffset > 30); }
-  window.addEventListener("scroll", onPageScroll, { passive: true });
-  onPageScroll();
-
   /* ---------- player ---------- */
   function selectFilm(f, autoplay, opts) {
     opts = opts || {};
@@ -315,7 +261,7 @@
     }
     if (pip) closePip(true);
     current = f;
-    renderNow(); renderUpNext(); renderGrid(); renderFilmMenu(true);
+    renderNow(); renderUpNext(); renderGrid();
     if (!opts.noHash && history.replaceState) history.replaceState(null, "", "#film=" + f.id);
     if (!player) {
       player = new HorrorPlayer($("player"), {
@@ -391,7 +337,7 @@
 
   function scrollToTheater() {
     var t = $("theater");
-    var y = t.getBoundingClientRect().top + window.pageYOffset - $("topbar").offsetHeight - 12;
+    var y = t.getBoundingClientRect().top + window.pageYOffset - 70;
     window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
 
