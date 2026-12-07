@@ -49,6 +49,10 @@
     '<div class="hp-toast"></div>' +
     '<div class="hp-spinner"><i></i></div>' +
     '<div class="hp-error" hidden></div>' +
+    '<div class="hp-warn" hidden><div class="hp-warn-box">' +
+      '<p class="hp-warn-h">Content Warning</p><p class="hp-warn-text"></p>' +
+      '<div class="hp-warn-actions"><button type="button" class="hp-warn-go">' + ICONS.play + 'I understand, play</button></div>' +
+    '</div></div>' +
     '<div class="hp-popnote" hidden><p>Playing in the pop-out window</p>' +
       '<button type="button" class="hp-popnote-btn">Bring it back here</button></div>' +
     '<div class="hp-minibar"><span class="hp-minititle"></span>' +
@@ -121,6 +125,33 @@
     return win.__bhfYT;
   }
 
+  // hls.js plays streaming playlists in browsers that can't on their own (Chrome, Edge, Firefox)
+  var HLS_JS = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
+  function loadHlsJs(win) {
+    if (win.Hls) return Promise.resolve(win.Hls);
+    if (win.__bhfHls) return win.__bhfHls;
+    win.__bhfHls = new Promise(function (resolve, reject) {
+      var s = win.document.createElement("script");
+      s.src = HLS_JS;
+      s.onload = function () { win.Hls ? resolve(win.Hls) : reject(new Error("hls.js missing")); };
+      s.onerror = function () { win.__bhfHls = null; reject(new Error("Could not load the video helper.")); };
+      win.document.head.appendChild(s);
+    });
+    return win.__bhfHls;
+  }
+
+  // Films with a content warning the viewer has already clicked through (until the tab closes)
+  var WARNED = {};
+  function warnedOk(film) {
+    if (!film || !film.warning) return true;
+    if (WARNED[film.id]) return true;
+    try { return window.sessionStorage.getItem("bhf.warned." + film.id) === "1"; } catch (e) { return false; }
+  }
+  function setWarnedOk(film) {
+    WARNED[film.id] = true;
+    try { window.sessionStorage.setItem("bhf.warned." + film.id, "1"); } catch (e) { /* ignore */ }
+  }
+
   // Full address of a film's own video file (so it also works inside the pop-out window)
   function fileUrl(film) { return new URL(film.file, window.location.href).href; }
 
@@ -148,15 +179,34 @@
       if (!readySent) { readySent = true; if (o.onReady) o.onReady(); }
       if (self._auto) { self._auto = false; self.playVideo(); }
     });
-    v.addEventListener("error", function () { if (o.onError) o.onError(); });
+    this._onFail = function () { if (o.onError) o.onError(); };
+    v.addEventListener("error", function () { if (v.getAttribute("src") && o.onError) o.onError(); });
     this.loadFile(src, o.start || 0, !!o.autoplay);
   }
   FilePlayer.prototype.loadFile = function (src, start, autoplay) {
+    var self = this, v = this.v;
     this._start = start || 0;
     this._auto = !!autoplay;
     this.state = S.UNSTARTED;
-    this.v.src = src;
-    this.v.load();
+    if (this.hls) { this.hls.destroy(); this.hls = null; }
+    // A long film is stored as a streaming playlist (.m3u8) of small pieces.
+    // Safari plays those itself; other browsers use the hls.js helper.
+    if (/\.m3u8(\?|$)/i.test(src) && !v.canPlayType("application/vnd.apple.mpegurl")) {
+      var win = v.ownerDocument.defaultView;
+      this._srcToken = src;
+      loadHlsJs(win).then(function (Hls) {
+        if (self._srcToken !== src || !self.v) return;
+        if (!Hls.isSupported()) { if (self._onFail) self._onFail(); return; }
+        self.hls = new Hls({ startPosition: self._start || -1 });
+        self.hls.on(Hls.Events.ERROR, function (ev, data) { if (data.fatal && self._onFail) self._onFail(); });
+        self.hls.loadSource(src);
+        self.hls.attachMedia(v);
+      }, function () { if (self._onFail) self._onFail(); });
+      return;
+    }
+    this._srcToken = src;
+    v.src = src;
+    v.load();
   };
   FilePlayer.prototype.playVideo = function () {
     var self = this, p = this.v.play();
@@ -180,6 +230,8 @@
   };
   FilePlayer.prototype.videoHeight = function () { return this.v.videoHeight || 0; };
   FilePlayer.prototype.destroy = function () {
+    this._srcToken = null;
+    if (this.hls) { try { this.hls.destroy(); } catch (e) { /* ignore */ } this.hls = null; }
     try { this.v.pause(); this.v.removeAttribute("src"); this.v.load(); } catch (e) { /* ignore */ }
     if (this.v.parentNode) this.v.parentNode.removeChild(this.v);
   };
@@ -210,8 +262,23 @@
     this._bind();
     this._setPoster(this.film);
     this._renderVolume();
-    this._startBackend(this.film, { start: this.opts.start, autoplay: this.opts.autoplay });
+    this._renderWarn(this.film);
+    this._startBackend(this.film, { start: this.opts.start, autoplay: this.opts.autoplay && warnedOk(this.film) });
   }
+
+  // Show the film's content warning (if it has one the viewer hasn't accepted yet)
+  HorrorPlayer.prototype._renderWarn = function (film) {
+    var show = !warnedOk(film);
+    this._q(".hp-warn").hidden = !show;
+    this.root.classList.toggle("is-warned", show);
+    if (show) this._q(".hp-warn-text").textContent = film.warning;
+    return show;
+  };
+  HorrorPlayer.prototype._acceptWarn = function () {
+    setWarnedOk(this.film);
+    this._renderWarn(this.film);
+    this.play();
+  };
 
   /* Films are played either by YouTube or, when a film has its own `file`, by a plain
      video element. This sets up the right one (and tears down the other). */
@@ -288,6 +355,7 @@
     this.win.clearInterval(this._timers.tick);
     this._timers.tick = this.win.setInterval(function () { self._tick(); }, 200);
     if (this._pending) { var p = this._pending; this._pending = null; this.load(p.film, p.opts); }
+    if (this._playWhenReady) { this._playWhenReady = false; this.play(); }
   };
 
   HorrorPlayer.prototype._onState = function (s) {
@@ -427,6 +495,9 @@
   /* ---------- public API ---------- */
   HorrorPlayer.prototype.load = function (film, opts) {
     opts = opts || {};
+    if (this._renderWarn(film) && opts.autoplay) {
+      opts = { start: opts.start, autoplay: false }; // wait for the viewer to accept the warning
+    }
     if (!!film.file !== this._isFile) {
       // Switching between a YouTube film and a film hosted on the site
       this.film = film;
@@ -458,7 +529,8 @@
     this._tick();
   };
   HorrorPlayer.prototype.play = function () {
-    if (!this.ready) return;
+    if (this._renderWarn(this.film)) return;
+    if (!this.ready) { this._playWhenReady = true; return; }
     if (this.root.classList.contains("is-ended")) this.yt.seekTo(0, true);
     this.started = true;
     this.root.classList.add("has-started");
@@ -740,6 +812,7 @@
     on(q(".hp-fwd"), "click", function () { self.skip(10); });
     on(q(".hp-mute"), "click", function () { self.toggleMute(); });
     on(q(".hp-cc"), "click", function () { self.toggleCaptions(); });
+    on(q(".hp-warn-go"), "click", function (e) { e.stopPropagation(); self._acceptWarn(); });
     on(q(".hp-volrange"), "input", function (e) { self.setVolume(+e.target.value); });
     on(q(".hp-fs"), "click", function () { self.toggleFullscreen(); });
     on(q(".hp-pop"), "click", function () { self._popClick(); });

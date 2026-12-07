@@ -17,6 +17,10 @@
                  The site then plays that file instead of the YouTube video (the YouTube
                  id is still used for the thumbnail and the "Watch on YouTube" link).
                  Use MP4 (H.264) and keep each file under 100 MB, GitHub's limit.
+                 Longer films go in as a streaming playlist instead ("videos/name/index.m3u8"),
+                 cut into small pieces with ffmpeg, like The Mourning Hill.
+    warning   -> optional: a content warning shown over the player. The film won't play
+                 until the viewer clicks "I understand, play".
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
                    other sites (age-restricted, or embedding turned off). The site
                    then opens it on YouTube instead of in the player.
@@ -50,13 +54,15 @@ window.FILMS = [
     synopsis:
       "In 1995, a young boy and his brother go out hunting, and something ambushes them in the woods. " +
       "Years later, the younger brother is haunted by the same thing that took his brother. " +
-      "This is the edited cut, with some scenes removed to meet YouTube's guidelines.",
-    tags: ["Feature Film", "Wendigo", "Creature"],
+      "This is the full, uncut film, including the scenes removed from the YouTube version.",
+    tags: ["Feature Film", "Wendigo", "Uncut"],
     trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
     imdb: "https://www.imdb.com/title/tt50828196/",
-    // YouTube has age-restricted this video, so it can't play on other websites.
-    // Delete this line if the restriction is ever lifted and it will play on the site.
-    youtubeOnly: true
+    // The uncut film, hosted on the site (480p, in small streaming pieces).
+    file: "videos/the-mourning-hill/index.m3u8",
+    warning:
+      "This is the uncut version of The Mourning Hill, including scenes that were removed " +
+      "from the YouTube release. It is intended for mature audiences. Viewer discretion is advised."
   },
   {
     id: "KK4K2Zpvtvw",

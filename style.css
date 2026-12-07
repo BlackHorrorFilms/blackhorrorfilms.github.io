@@ -481,6 +481,27 @@ kbd {
 .hp-error[hidden] { display: none; }
 .hp-error a { color: var(--hp-accent); }
 
+/* content warning, shown before a film that has one */
+.hp-warn {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 18px; text-align: center;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 4px), rgba(5, 3, 3, .93);
+}
+.hp-warn[hidden] { display: none; }
+.hp-warn-box { max-width: 520px; }
+.hp-warn-h {
+  margin: 0 0 10px; font: 600 12px var(--ui); letter-spacing: 3px; text-transform: uppercase; color: var(--hp-accent);
+}
+.hp-warn-h::before { content: "⚠ "; }
+.hp-warn-text { margin: 0 0 18px; font-family: var(--type); font-size: clamp(13px, 2.2vw, 16px); line-height: 1.55; color: #e9e2dc; }
+.hp-warn-go {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border: 0; border-radius: 4px; background: var(--blood);
+  cursor: pointer; font: 700 13px var(--ui); letter-spacing: 1px; text-transform: uppercase; color: #fff;
+}
+.hp-warn-go svg { width: 16px; height: 16px; fill: currentColor; }
+.hp-warn-go:hover { filter: brightness(1.15); }
+.hp.is-warned .hp-controls, .hp.is-warned .hp-bigplay { visibility: hidden; }
+.hp.hp-mini .hp-warn-text { display: none; }
+
 /* pop-out notice */
 .hp-popnote {
   position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
