@@ -664,7 +664,9 @@
   HorrorPlayer.prototype._setPoster = function (film) {
     if (!film) return;
     var p = this._q(".hp-poster");
-    p.style.backgroundImage = 'url("' + thumb(film.id) + '"), url("https://i.ytimg.com/vi/' + film.id + '/hqdefault.jpg")';
+    p.style.backgroundImage = film.poster
+      ? 'url("' + new URL(film.poster, window.location.href).href + '")'
+      : 'url("' + thumb(film.id) + '"), url("https://i.ytimg.com/vi/' + film.id + '/hqdefault.jpg")';
     this._q(".hp-poster-title").textContent = film.title;
     this._q(".hp-minititle").textContent = film.title;
   };

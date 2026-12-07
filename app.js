@@ -77,7 +77,12 @@
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function thumb(id, size) { return "https://i.ytimg.com/vi/" + id + "/" + (size || "maxresdefault") + ".jpg"; }
+  // A film's own poster (films.js `poster`) wins over its YouTube thumbnail
+  var POSTERS = {};
+  films.forEach(function (f) { if (f.poster) POSTERS[f.id] = f.poster; });
+  function thumb(id, size) {
+    return POSTERS[id] || "https://i.ytimg.com/vi/" + id + "/" + (size || "maxresdefault") + ".jpg";
+  }
   function niceDate(iso) {
     var d = new Date(iso + "T12:00:00");
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });

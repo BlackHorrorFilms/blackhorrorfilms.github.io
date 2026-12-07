@@ -19,6 +19,8 @@
                  Use MP4 (H.264) and keep each file under 100 MB, GitHub's limit.
                  Longer films go in as a streaming playlist instead ("videos/name/index.m3u8"),
                  cut into small pieces with ffmpeg, like The Mourning Hill.
+    poster    -> optional: your own thumbnail image in the "posters" folder (16:9 works best),
+                 used instead of the YouTube thumbnail on the cards, hero and player.
     warning   -> optional: a content warning shown over the player. The film won't play
                  until the viewer clicks "I understand, play".
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
@@ -58,6 +60,7 @@ window.FILMS = [
     tags: ["Feature Film", "Wendigo", "Uncut"],
     trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
     imdb: "https://www.imdb.com/title/tt50828196/",
+    poster: "posters/the-mourning-hill.jpg",
     // The uncut film, hosted on the site (480p, in small streaming pieces).
     file: "videos/the-mourning-hill/index.m3u8",
     warning:
