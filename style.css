@@ -159,6 +159,19 @@ body.has-mini .screen { overflow: visible; }
 .now-synopsis { margin: 0 0 16px; color: #cfc6bb; max-width: 680px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .tag { font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ash); }
+.now-cast { margin: 0 0 20px; max-width: 680px; }
+.now-cast[hidden] { display: none; }
+.now-cast h3 {
+  margin: 0 0 10px; font: 600 12px var(--ui); letter-spacing: 3px; text-transform: uppercase; color: var(--blood-hi);
+}
+.now-cast ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.now-cast li {
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--line); border-left: 2px solid var(--blood);
+  border-radius: 4px; background: rgba(255, 255, 255, .02);
+}
+.now-cast li b { font-weight: 600; font-size: 14px; color: var(--bone); }
+.now-cast li span { font-family: var(--type); font-size: 13px; color: var(--ash); }
+.now-cast li span::before { content: "as "; color: var(--ash-2); }
 .yt-link { color: var(--ash); font-size: 14px; text-decoration: none; border-bottom: 1px dashed var(--ash-2); }
 .yt-link:hover { color: var(--bone); border-color: var(--blood-hi); }
 

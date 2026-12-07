@@ -27,7 +27,7 @@
     f.trailerFilm = {
       id: f.trailer.id, isTrailer: true, parent: f, vertical: !!f.trailer.vertical,
       title: name + " · Trailer", kind: "Official Trailer", released: f.released,
-      runtime: f.trailer.runtime || "", tagline: f.tagline, synopsis: f.synopsis, tags: f.tags
+      runtime: f.trailer.runtime || "", tagline: f.tagline, synopsis: f.synopsis, tags: f.tags, cast: f.cast
     };
     trailers.push(f.trailerFilm);
   });
@@ -319,6 +319,12 @@
     var tags = $("nowTags");
     tags.innerHTML = "";
     (f.tags || []).forEach(function (t) { tags.appendChild(el("span", "tag", esc(t))); });
+    var cast = f.cast || [], castList = $("nowCastList");
+    castList.innerHTML = "";
+    cast.forEach(function (c) {
+      castList.appendChild(el("li", null, '<b>' + esc(c.name) + '</b>' + (c.role ? '<span>' + esc(c.role) + '</span>' : '')));
+    });
+    $("nowCast").hidden = !cast.length;
     document.title = f.title + " — BlackHorrorFilms";
   }
 

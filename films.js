@@ -19,6 +19,9 @@
                  Use MP4 (H.264) and keep each file under 100 MB, GitHub's limit.
                  Longer films go in as a streaming playlist instead ("videos/name/index.m3u8"),
                  cut into small pieces with ffmpeg, like The Mourning Hill.
+    cast      -> optional: who's in it, shown under Now Playing, e.g.
+                 cast: [ { name: "Noah Brown", role: "Daniel Blake" }, { name: "Someone" } ]
+                 (role can be left out)
     poster    -> optional: your own thumbnail image in the "posters" folder (16:9 works best),
                  used instead of the YouTube thumbnail on the cards, hero and player.
     warning   -> optional: a content warning shown over the player. The film won't play
@@ -60,6 +63,15 @@ window.FILMS = [
     tags: ["Feature Film", "Wendigo", "Uncut"],
     trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
     imdb: "https://www.imdb.com/title/tt50828196/",
+    // From the film's end credits and its IMDb page
+    cast: [
+      { name: "Aiden Fleshman", role: "Carter Brown" },
+      { name: "Noah Brown", role: "Daniel Blake" },
+      { name: "Isaiah Green", role: "Warden Johnson" },
+      { name: "Levi Baker", role: "David Blake" },
+      { name: "Lincoln Baker", role: "Young Daniel" },
+      { name: "Brantley Fleshman", role: "Marcus Cowen" }
+    ],
     poster: "posters/the-mourning-hill.jpg",
     // The uncut film, hosted on the site (480p, in small streaming pieces).
     file: "videos/the-mourning-hill/index.m3u8",
@@ -104,7 +116,13 @@ window.FILMS = [
       "Our first film with a green‑screen creature, and the first of several new projects on the way.",
     tags: ["Short Film", "Creature", "Liminal"],
     trailer: { id: "KMrxKP886hY", runtime: "0:45" },
-    imdb: "https://www.imdb.com/title/tt50901058/"
+    imdb: "https://www.imdb.com/title/tt50901058/",
+    // From the film's IMDb page
+    cast: [
+      { name: "Noah Brown", role: "Jason Hicks" },
+      { name: "Isaiah Green", role: "Lucas Walkman" },
+      { name: "Aiden Fleshman" }
+    ]
   },
   {
     id: "naP67B8sMWg",
