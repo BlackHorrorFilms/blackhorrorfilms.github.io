@@ -310,7 +310,7 @@
       onRate: function () { self._renderSpeed(); },
       onMeta: function () { self._renderQuality(); },
       onError: function () {
-        self._showError("This film couldn't be loaded right now." + (self.film.id
+        self._showError("This film couldn't be loaded right now." + (self.film.id && !self.film.siteOnly
           ? ' <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + self.film.id + '">Watch it on YouTube</a>' : ""));
       }
     });

@@ -316,6 +316,7 @@
     $("nowTagline").textContent = f.tagline;
     $("nowSynopsis").textContent = f.synopsis;
     $("nowYoutube").href = ytUrl(f.id);
+    $("nowYoutube").hidden = !!f.siteOnly; // films that aren't on YouTube have no YouTube page
     var tags = $("nowTags");
     tags.innerHTML = "";
     (f.tags || []).forEach(function (t) { tags.appendChild(el("span", "tag", esc(t))); });

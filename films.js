@@ -24,6 +24,8 @@
                  (role can be left out)
     poster    -> optional: your own thumbnail image in the "posters" folder (16:9 works best),
                  used instead of the YouTube thumbnail on the cards, hero and player.
+    siteOnly  -> add `siteOnly: true` for a film that isn't on YouTube at all (it needs a `file`
+                 and a `poster`, and its id can be any short name, like "still-one").
     warning   -> optional: a content warning shown over the player. The film won't play
                  until the viewer clicks "I understand, play".
     youtubeOnly -> add `youtubeOnly: true` if YouTube won't let the video play on
@@ -49,6 +51,30 @@ window.SERIES = {
 };
 
 window.FILMS = [
+  {
+    id: "still-one", // not on YouTube, so this is just a name for the film's link
+    title: "Still One",
+    kind: "Short Film",
+    released: "2026-12-04",
+    runtime: "8:15",
+    tagline: "Don't look away…",
+    synopsis:
+      "On his first night as a security guard at the local theater, Adrian Parker is stuck cleaning up " +
+      "while his rude, aggressive colleague William Foster watches the cameras. Then something starts " +
+      "coming after him out of the dark, and when William comes to check on the disturbance, he finds " +
+      "himself face to face with a haunted mannequin.",
+    tags: ["Short Film", "Mannequin", "Night Shift"],
+    imdb: "https://www.imdb.com/title/tt52699517/",
+    // From the film's end credits and its IMDb page
+    cast: [
+      { name: "Isaiah Green", role: "Adrian Parker" },
+      { name: "Tuck Clyburn", role: "William Foster" }
+    ],
+    poster: "posters/still-one.jpg",
+    file: "videos/still-one/index.m3u8",
+    // Only on this site, not on YouTube
+    siteOnly: true
+  },
   {
     id: "y_RmQXVsaMs",
     title: "The Mourning Hill",
