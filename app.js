@@ -342,6 +342,11 @@
     var tags = $("nowTags");
     tags.innerHTML = "";
     (f.tags || []).forEach(function (t) { tags.appendChild(el("span", "tag", esc(t))); });
+    // Director(s), from the film's credits (also shown while its trailer or extras play)
+    var dirs = [].concat(base.director || []), dirList = $("nowDirectorList");
+    dirList.innerHTML = "";
+    dirs.forEach(function (d) { dirList.appendChild(el("li", null, '<b>' + esc(d) + '</b>')); });
+    $("nowDirector").hidden = !dirs.length;
     var cast = f.cast || [], castList = $("nowCastList");
     castList.innerHTML = "";
     cast.forEach(function (c) {

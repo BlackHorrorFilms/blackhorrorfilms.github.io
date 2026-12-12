@@ -22,6 +22,8 @@
                  Use MP4 (H.264) and keep each file under 100 MB, GitHub's limit.
                  Longer films go in as a streaming playlist instead ("videos/name/index.m3u8"),
                  cut into small pieces with ffmpeg, like The Mourning Hill.
+    director  -> optional: who directed it, from the credits, shown under Now Playing,
+                 e.g. director: "Noah Brown" (or a list: ["Name One", "Name Two"])
     cast      -> optional: who's in it, shown under Now Playing, e.g.
                  cast: [ { name: "Noah Brown", role: "Daniel Blake" }, { name: "Someone" } ]
                  (role can be left out)
@@ -55,6 +57,28 @@ window.SERIES = {
 
 window.FILMS = [
   {
+    id: "96Em74_8q28",
+    title: "The Breathing Walls",
+    kind: "Feature Film · A Zakfilms Production",
+    released: "2026-12-12",
+    runtime: "1:00:09",
+    tagline: "Something is living behind the walls.",
+    synopsis:
+      "Harry and his mother, Jannie, have just moved into a new home. But when Jannie leaves for a " +
+      "business trip to the UK, Harry starts hearing strange noises behind the walls, and the sounds " +
+      "are only the beginning. Made by our friend Zachary Shafer of Zakfilms.",
+    tags: ["Feature Film", "Sci-Fi", "Zakfilms"],
+    trailer: { id: "P8GI9CyYWuE", runtime: "1:23" },
+    imdb: "https://www.imdb.com/title/tt49888394/",
+    // From the film's IMDb page
+    director: "Zachary Shafer",
+    cast: [
+      { name: "Zachary Shafer", role: "Harry" },
+      { name: "Karen Shafer", role: "Jannie" },
+      { name: "Spartan Race", role: "Thomas" }
+    ]
+  },
+  {
     id: "still-one", // not on YouTube, so this is just a name for the film's link
     title: "Still One",
     kind: "Short Film",
@@ -68,6 +92,7 @@ window.FILMS = [
       "himself face to face with a haunted mannequin.",
     tags: ["Short Film", "Mannequin", "Night Shift"],
     imdb: "https://www.imdb.com/title/tt52699517/",
+    director: "Noah Brown",
     // From the film's end credits and its IMDb page
     cast: [
       { name: "Isaiah Green", role: "Adrian Parker" },
@@ -98,6 +123,7 @@ window.FILMS = [
     tags: ["Feature Film", "Wendigo", "Uncut"],
     trailer: { id: "HbVpW-i8BGc", runtime: "1:01" },
     imdb: "https://www.imdb.com/title/tt50828196/",
+    director: "Noah Brown",
     // From the film's end credits and its IMDb page
     cast: [
       { name: "Aiden Fleshman", role: "Carter Brown" },
@@ -152,6 +178,7 @@ window.FILMS = [
     tags: ["Short Film", "Creature", "Liminal"],
     trailer: { id: "KMrxKP886hY", runtime: "0:45" },
     imdb: "https://www.imdb.com/title/tt50901058/",
+    director: "Noah Brown",
     // From the film's IMDb page
     cast: [
       { name: "Noah Brown", role: "Jason Hicks" },
