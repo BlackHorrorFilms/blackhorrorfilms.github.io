@@ -19,17 +19,31 @@
     f.tags = f.tags || s.tags;
   });
 
-  // Trailers become playable entries of their own, linked back to their film.
-  var trailers = [];
+  // Extras (trailers and behind-the-scenes videos) become playable entries of their own,
+  // linked back to their film.
+  var extras = [];
   films.forEach(function (f) {
-    if (!f.trailer || !f.trailer.id) return;
     var name = f.series ? f.seriesInfo.title : f.title;
-    f.trailerFilm = {
-      id: f.trailer.id, isTrailer: true, parent: f, vertical: !!f.trailer.vertical,
-      title: name + " · Trailer", kind: "Official Trailer", released: f.released,
-      runtime: f.trailer.runtime || "", tagline: f.tagline, synopsis: f.synopsis, tags: f.tags, cast: f.cast
-    };
-    trailers.push(f.trailerFilm);
+    if (f.trailer && f.trailer.id) {
+      f.trailerFilm = {
+        id: f.trailer.id, isTrailer: true, isExtra: true, parent: f, vertical: !!f.trailer.vertical,
+        label: "Official Trailer", short: "Trailer", done: "Trailer complete",
+        title: name + " · Trailer", kind: "Official Trailer", released: f.released,
+        runtime: f.trailer.runtime || "", tagline: f.tagline, synopsis: f.synopsis, tags: f.tags, cast: f.cast
+      };
+      extras.push(f.trailerFilm);
+    }
+    if (f.bts && f.bts.file) {
+      f.btsFilm = {
+        id: f.id + "-bts", isBts: true, isExtra: true, parent: f, siteOnly: true,
+        file: f.bts.file, poster: f.bts.poster,
+        label: "Behind the Scenes", short: "Behind the Scenes", done: "Behind the scenes complete",
+        title: name + " · Behind the Scenes", kind: "Behind the Scenes", released: f.released,
+        runtime: f.bts.runtime || "", tagline: f.bts.tagline || f.tagline,
+        synopsis: f.bts.synopsis || "Go behind the scenes of " + name + ".", tags: f.tags, cast: f.cast
+      };
+      extras.push(f.btsFilm);
+    }
   });
   function episodesOf(key) {
     return films.filter(function (f) { return f.series === key; })
@@ -79,7 +93,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   // A film's own poster (films.js `poster`) wins over its YouTube thumbnail
   var POSTERS = {};
-  films.forEach(function (f) { if (f.poster) POSTERS[f.id] = f.poster; });
+  films.concat(extras).forEach(function (f) { if (f.poster) POSTERS[f.id] = f.poster; });
   function thumb(id, size) {
     return POSTERS[id] || "https://i.ytimg.com/vi/" + id + "/" + (size || "maxresdefault") + ".jpg";
   }
@@ -99,12 +113,13 @@
   } : null;
 
   function findFilm(id) {
-    var all = films.concat(trailers, peek ? [peek] : []);
+    var all = films.concat(extras, peek ? [peek] : []);
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
   function displayName(f) { return f.series ? f.seriesInfo.title : f.title; }
   var TRAILER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2l2 3h3L9 4h2l2 3h3l-2-3h2l2 3h3V5a1 1 0 0 0-1-1H4zM2 9v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9H2zm8 2.5 5 3-5 3v-6z"/></svg>';
+  var BTS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11a2 2 0 0 1 2 2v1.6l5-3.1v11l-5-3.1V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>';
 
   var YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>';
 
@@ -173,7 +188,8 @@
       card.style.setProperty("--i", i);
       var label = f.youtubeOnly ? "Watch " + f.title + " on YouTube (opens in a new tab)" : "Play " + f.title;
       if (f.youtubeOnly) card.classList.add("is-yt-only");
-      var nowText = current && current.parent === f ? "Trailer Playing" : "Now Playing";
+      var nowText = current && current.parent === f ? current.short + " Playing" : "Now Playing";
+      var hasActions = f.trailerFilm || f.btsFilm || f.imdb;
       card.innerHTML =
         '<button type="button" class="card-img" aria-label="' + esc(label) + '">' +
           '<img loading="lazy" alt="" src="' + thumb(f.id) + '" onerror="this.onerror=null;this.src=\'' + thumb(f.id, "hqdefault") + '\'">' +
@@ -186,14 +202,16 @@
           '<h3>' + esc(f.title) + '</h3>' +
           '<p class="card-kind">' + esc(f.kind) + ' · ' + new Date(f.released + "T12:00:00").getFullYear() + '</p>' +
           '<p class="card-tag">' + esc(f.tagline) + '</p>' +
-          ((f.trailerFilm || f.imdb) ? '<div class="card-actions">' : '') +
+          (hasActions ? '<div class="card-actions">' : '') +
           (f.trailerFilm ? '<button type="button" class="card-trailer">' + TRAILER_SVG + 'Watch Trailer<span>' + esc(f.trailerFilm.runtime) + '</span></button>' : '') +
+          (f.btsFilm ? '<button type="button" class="card-trailer card-bts">' + BTS_SVG + 'Behind the Scenes<span>' + esc(f.btsFilm.runtime) + '</span></button>' : '') +
           (f.imdb ? '<a class="card-imdb" href="' + esc(f.imdb) + '" target="_blank" rel="noopener" aria-label="View ' + esc(f.title) + ' on IMDb (opens in a new tab)"><span class="imdb-logo">IMDb</span></a>' : '') +
-          ((f.trailerFilm || f.imdb) ? '</div>' : '') +
+          (hasActions ? '</div>' : '') +
         '</div>';
-      // Whole card plays the film, except the trailer button
+      // Whole card plays the film, except the extras buttons
       card.addEventListener("click", function (e) {
         if (e.target.closest(".card-imdb")) return; // plain link to IMDb
+        if (e.target.closest(".card-bts")) { selectFilm(f.btsFilm, true); return; }
         if (e.target.closest(".card-trailer")) { selectFilm(f.trailerFilm, true); return; }
         selectFilm(f, true);
       });
@@ -245,9 +263,9 @@
   function nextButton(f, extra) {
     var b = el("button", "next-item" + (extra ? " " + extra : ""));
     b.type = "button";
-    var name = f.isTrailer ? displayName(f.parent) : displayName(f);
+    var name = f.isExtra ? displayName(f.parent) : displayName(f);
     var sub = f.series ? epLabel(f) + " · " + f.runtime : f.kind + " · " + f.runtime;
-    if (f.isTrailer) sub = "Trailer · " + f.runtime;
+    if (f.isExtra) sub = f.short + " · " + f.runtime;
     if (f.youtubeOnly) sub += " · On YouTube ↗";
     b.innerHTML = '<img alt="" src="' + thumb(f.id, "mqdefault") + '"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
     b.addEventListener("click", function () { selectFilm(f, true); });
@@ -265,15 +283,17 @@
         box.appendChild(b);
       });
       box.appendChild(el("h3", "up-next-sub", "More Films"));
-    } else if (current && current.isTrailer) {
+    } else if (current && current.isExtra) {
       heading.textContent = "The Full Film";
       box.appendChild(nextButton(current.parent, "is-feature"));
+      [current.parent.trailerFilm, current.parent.btsFilm].forEach(function (x) {
+        if (x && x !== current) box.appendChild(nextButton(x));
+      });
       box.appendChild(el("h3", "up-next-sub", "More Films"));
     } else {
       heading.textContent = "Up Next";
-      if (current && current.trailerFilm) {
-        box.appendChild(nextButton(current.trailerFilm));
-      }
+      if (current && current.trailerFilm) box.appendChild(nextButton(current.trailerFilm));
+      if (current && current.btsFilm) box.appendChild(nextButton(current.btsFilm));
     }
     // Other titles: each standalone film, and each other series once (at its first episode)
     var shown = 0;
@@ -290,29 +310,31 @@
 
   function renderNow() {
     var f = current;
-    $("nowTitle").textContent = f.isPeek ? f.project : f.isTrailer ? displayName(f.parent) : displayName(f);
-    $("nowEpisode").textContent = f.isPeek ? "Sneak Peek: " + f.label : f.series ? epLabel(f) : f.isTrailer ? "Official Trailer" : "";
-    $("nowEpisode").hidden = !f.series && !f.isTrailer && !f.isPeek;
+    var base = f.isExtra ? f.parent : f; // the film itself, also while one of its extras plays
+    $("nowTitle").textContent = f.isPeek ? f.project : displayName(base);
+    $("nowEpisode").textContent = f.isPeek ? "Sneak Peek: " + f.label : f.series ? epLabel(f) : f.isExtra ? f.label : "";
+    $("nowEpisode").hidden = !f.series && !f.isExtra && !f.isPeek;
     $("nowMeta").textContent = f.isPeek
       ? "Next project  ·  " + f.status + "  ·  " + f.runtime
-      : f.isTrailer
-      ? "Trailer  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
+      : f.isExtra
+      ? f.short + "  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
       : f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
-    // IMDb page of the film (also while its trailer plays)
-    var imdbFilm = f.isTrailer ? f.parent : f;
-    $("nowImdb").hidden = !imdbFilm.imdb;
-    if (imdbFilm.imdb) $("nowImdb").href = imdbFilm.imdb;
-    // Trailer <-> film switch button
+    $("nowImdb").hidden = !base.imdb;
+    if (base.imdb) $("nowImdb").href = base.imdb;
+    // Buttons to the film and its extras (whichever ones aren't playing now)
     var sw = $("nowSwitch");
-    var target = f.isTrailer ? f.parent : f.trailerFilm;
+    var target = f.isExtra ? f.parent : f.trailerFilm;
     sw.hidden = !target;
     if (target) {
-      sw.innerHTML = f.isTrailer
+      sw.innerHTML = f.isExtra
         ? (target.youtubeOnly ? YT_SVG + " Watch the Film on YouTube" : PLAY_SVG + " Watch the Full Film")
         : TRAILER_SVG + " Watch Trailer";
-      sw.className = "btn " + (f.isTrailer ? "btn-blood" : "btn-ghost") + " now-switch";
+      sw.className = "btn " + (f.isExtra ? "btn-blood" : "btn-ghost") + " now-switch";
       sw.onclick = function () { selectFilm(target, true); };
     }
+    var bt = $("nowBts"), bts = base.btsFilm;
+    bt.hidden = !bts || f === bts;
+    if (bts) bt.onclick = function () { selectFilm(bts, true); };
     $("nowTagline").textContent = f.tagline;
     $("nowSynopsis").textContent = f.synopsis;
     $("nowYoutube").href = ytUrl(f.id);
@@ -368,7 +390,7 @@
     if (o) o.remove();
   }
   function onFilmEnded(f) {
-    if (f.isTrailer) { trailerEnded(f); return; }
+    if (f.isExtra) { trailerEnded(f); return; }
     if (f.isPeek) { $("nowEyebrow").textContent = "Coming soon…"; return; }
     var nxt = nextEpisode(f);
     if (!nxt) { $("nowEyebrow").textContent = "The End…"; return; }
@@ -394,14 +416,14 @@
     }, 1000);
   }
 
-  // After a trailer: offer the full film (no countdown)
+  // After a trailer or behind-the-scenes video: offer the full film (no countdown)
   function trailerEnded(t) {
     var film = t.parent;
-    $("nowEyebrow").textContent = "Trailer complete";
+    $("nowEyebrow").textContent = t.done;
     cancelNextEpisode();
     var o = el("div", "next-ep");
     o.innerHTML =
-      '<p class="next-ep-label">Ready for the full film?</p>' +
+      '<p class="next-ep-label">' + (t.isBts ? "Now watch the finished film" : "Ready for the full film?") + '</p>' +
       '<div class="next-ep-card"><img alt="" src="' + thumb(film.id, "mqdefault") + '">' +
         '<span><b>' + esc(displayName(film)) + '</b><small>' + esc(film.kind) + ' · ' + esc(film.runtime) + '</small></span></div>' +
       '<div class="next-ep-actions"><button type="button" class="btn btn-blood next-ep-go">' +
@@ -491,7 +513,7 @@
 
   /* ---------- start ---------- */
   renderGrid();
-  var m = /film=([\w-]{11})/.exec(location.hash);
+  var m = /film=([\w-]+)/.exec(location.hash);
   var start = m && findFilm(m[1]);
   if (!start || start.youtubeOnly) {
     if (m && history.replaceState) history.replaceState(null, "", location.pathname + location.search);

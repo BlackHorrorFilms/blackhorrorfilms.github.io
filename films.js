@@ -12,6 +12,9 @@
     tags      -> a few labels
     trailer   -> optional: { id: "...", runtime: "0:45" } for the film's trailer
                  (add vertical: true if the trailer is a vertical YouTube Short)
+    bts       -> optional: a behind-the-scenes video hosted on the site, e.g.
+                 bts: { file: "videos/x-behind-the-scenes.mp4", poster: "posters/x-bts.jpg", runtime: "2:03" }
+                 (can also have its own synopsis). Shows a "Behind the Scenes" button.
     imdb      -> optional: the film's IMDb page, shows a "View on IMDb" button
     file      -> optional: a video file in the site's "videos" folder, e.g. "videos/my-film.mp4".
                  The site then plays that file instead of the YouTube video (the YouTube
@@ -72,6 +75,12 @@ window.FILMS = [
     ],
     poster: "posters/still-one.jpg",
     file: "videos/still-one/index.m3u8",
+    bts: {
+      file: "videos/still-one-behind-the-scenes.mp4",
+      poster: "posters/still-one-behind-the-scenes.jpg",
+      runtime: "2:03",
+      synopsis: "Go behind the scenes of Still One: the cast and crew at work on set, and the moments that didn't make the final cut."
+    },
     // Only on this site, not on YouTube
     siteOnly: true
   },
