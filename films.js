@@ -79,7 +79,7 @@ window.FILMS = [
     title: "Level 0 - The Backrooms",
     // The full version Carson sent, hosted on the site (YouTube has a shorter 1:33 cut)
     file: "videos/i-went-to-the-backrooms-1.mp4",
-    poster: "posters/i-went-to-the-backrooms.jpg",
+    poster: "posters/i-went-to-the-backrooms.jpg?v=2", // the series thumbnail
     released: "2026-05-10",
     runtime: "2:33",
     synopsis: "Carson slips through the floor of the real world and wakes up in Level 0: endless yellow rooms, buzzing lights, and something that isn't alone."
