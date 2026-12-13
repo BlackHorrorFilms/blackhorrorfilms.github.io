@@ -18,6 +18,8 @@
     f.synopsis = f.synopsis || s.synopsis;
     f.tags = f.tags || s.tags;
     f.director = f.director || s.director;
+    f.cast = f.cast || s.cast;
+    f.imdb = f.imdb || s.imdb;
   });
 
   // Extras (trailers and behind-the-scenes videos) become playable entries of their own,
@@ -259,6 +261,7 @@
         '<p class="card-kind">' + esc(s.kind) + ' · ' + span + '</p>' +
         '<p class="card-tag">' + esc(s.tagline) + '</p>' +
         '<ol class="ep-list"></ol>' +
+        (s.imdb ? '<div class="card-actions"><a class="card-imdb" href="' + esc(s.imdb) + '" target="_blank" rel="noopener" aria-label="View ' + esc(s.title) + ' on IMDb (opens in a new tab)"><span class="imdb-logo">IMDb</span></a></div>' : '') +
       '</div>';
     card.querySelector(".card-series-open").addEventListener("click", function () {
       // Carry on from the episode being watched, otherwise start at episode 1

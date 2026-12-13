@@ -53,10 +53,73 @@ window.SERIES = {
       "Two boys are about to find out.",
     tags: ["Series", "Creature", "Small Town"],
     director: "Noah Brown"
+  },
+  "i-went-to-the-backrooms": {
+    title: "I Went to the Backrooms",
+    kind: "Horror Series · by Carson Winder",
+    tagline: "Every level is worse than the last.",
+    synopsis:
+      "Carson noclips out of reality and into the Backrooms, then keeps falling deeper: " +
+      "from the endless yellow halls of Level 0 to a parking garage, an attic, the Poolrooms " +
+      "and finally the PAC-Rooms. A found-footage horror comedy by Carson Winder.",
+    tags: ["Series", "Backrooms", "Found Footage"],
+    imdb: "https://www.imdb.com/title/tt43012871/",
+    // From the series' IMDb page
+    director: "Carson Winder",
+    cast: [ { name: "Carson Winder", role: "Carson" } ]
   }
 };
 
 window.FILMS = [
+  // I Went to the Backrooms, by Carson Winder (episodes 2 to 5 are on his BuiltLord channel)
+  {
+    id: "_EZDtQOOIMw",
+    series: "i-went-to-the-backrooms",
+    episode: 1,
+    title: "Level 0 - The Backrooms",
+    // The full version Carson sent, hosted on the site (YouTube has a shorter 1:33 cut)
+    file: "videos/i-went-to-the-backrooms-1.mp4",
+    poster: "posters/i-went-to-the-backrooms.jpg",
+    released: "2026-05-10",
+    runtime: "2:33",
+    synopsis: "Carson slips through the floor of the real world and wakes up in Level 0: endless yellow rooms, buzzing lights, and something that isn't alone."
+  },
+  {
+    id: "9GFymiTIo0o",
+    series: "i-went-to-the-backrooms",
+    episode: 2,
+    title: "Level 1 - The Parking Garage",
+    released: "2026-05-21",
+    runtime: "1:34",
+    synopsis: "Welcome to Level 1. Carson escapes the yellow halls and finds himself in a dark, empty parking garage."
+  },
+  {
+    id: "75QJsoqKp1w",
+    series: "i-went-to-the-backrooms",
+    episode: 3,
+    title: "Level 19 - The Attic",
+    released: "2026-05-27",
+    runtime: "0:49",
+    synopsis: "Welcome to Level 19. The next door leads up into an attic that goes on far longer than any attic should."
+  },
+  {
+    id: "ggpabbbRJKI",
+    series: "i-went-to-the-backrooms",
+    episode: 4,
+    title: "Level 37 - The Pools",
+    released: "2026-06-02",
+    runtime: "0:47",
+    synopsis: "Carson finds the Poolrooms: still water, white tiles, and no way back the way he came."
+  },
+  {
+    id: "iZzNkUJJQP4",
+    series: "i-went-to-the-backrooms",
+    episode: 5,
+    title: "Level PAC - The Pac-Rooms",
+    released: "2026-06-25",
+    runtime: "1:07",
+    synopsis: "Carson gets trapped in the PAC-Rooms, a maze with something hungry chasing him through it."
+  },
   {
     id: "96Em74_8q28",
     title: "The Breathing Walls",
