@@ -51,7 +51,8 @@ window.SERIES = {
     synopsis:
       "A creature has been killing people all around town, and nobody knows what it is. " +
       "Two boys are about to find out.",
-    tags: ["Series", "Creature", "Small Town"]
+    tags: ["Series", "Creature", "Small Town"],
+    director: "Noah Brown"
   }
 };
 
@@ -70,12 +71,12 @@ window.FILMS = [
     tags: ["Feature Film", "Sci-Fi", "Zakfilms"],
     trailer: { id: "P8GI9CyYWuE", runtime: "1:23" },
     imdb: "https://www.imdb.com/title/tt49888394/",
-    // From the film's IMDb page
+    // From the film's IMDb page, with the final cast confirmed by the filmmakers
     director: "Zachary Shafer",
     cast: [
       { name: "Zachary Shafer", role: "Harry" },
       { name: "Karen Shafer", role: "Jannie" },
-      { name: "Spartan Race", role: "Thomas" }
+      { name: "Martha Stewart", role: "The Woman" }
     ]
   },
   {
@@ -197,7 +198,8 @@ window.FILMS = [
       "Like a computer virus that infects your hard drive, but instead of your hard drive, it's your brain. " +
       "Once you've seen him, you can't stop seeing him.",
     tags: ["Short Film", "Slender Man", "Psychological"],
-    trailer: { id: "CooF8HuSorE", runtime: "0:13", vertical: true }
+    trailer: { id: "CooF8HuSorE", runtime: "0:13", vertical: true },
+    director: "Noah Brown"
   }
 ];
 

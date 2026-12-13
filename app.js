@@ -17,6 +17,7 @@
     f.tagline = f.tagline || s.tagline;
     f.synopsis = f.synopsis || s.synopsis;
     f.tags = f.tags || s.tags;
+    f.director = f.director || s.director;
   });
 
   // Extras (trailers and behind-the-scenes videos) become playable entries of their own,
