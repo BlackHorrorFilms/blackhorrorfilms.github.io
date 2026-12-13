@@ -204,25 +204,55 @@ window.FILMS = [
 ];
 
 /*
-  SNEAK PEEK: a teaser for the next project, shown in its own "Sneak Peek" section.
-  It isn't listed with the films. Change or delete this block when the project is out.
+  SNEAK PEEKS: teasers for upcoming projects, shown in the "Sneak Peek" section,
+  one panel per project (newest first). They aren't listed with the films.
+  Each one is like a film: a YouTube id, or for a video hosted on the site a short name
+  plus `file`, `poster` and `siteOnly: true`. `imdb` and `cast` are optional.
+  Delete a project's block when it comes out.
 */
-window.SNEAK_PEEK = {
-  id: "Wr6COtAo060",
-  project: "IT: Return to Derry",
-  label: "Official Opening Credits",
-  status: "Coming Soon",
-  released: "2026-10-27",
-  runtime: "1:13",
-  tagline: "Some towns never let you leave.",
-  synopsis:
-    "The next BlackHorrorFilms project. These are its official opening credits, " +
-    "and the crew thinks it's their best intro yet.",
-  tags: ["Coming Soon", "Next Project", "Derry"],
-  // YouTube doesn't allow this video to play on other websites (likely the music),
-  // so the sneak peek opens on YouTube. Delete this line if that changes.
-  youtubeOnly: true
-};
+window.SNEAK_PEEK = [
+  {
+    id: "black-phone-2-intro", // hosted on the site, so this is just a name for its link
+    project: "Black Phone 2: Welcome to Alpine",
+    label: "Official Intro",
+    status: "Coming Soon",
+    released: "2026-12-13",
+    runtime: "1:08",
+    tagline: "The line was never disconnected.",
+    synopsis:
+      "The next BlackHorrorFilms project, a Dark Corner Production based on the motion picture " +
+      "Black Phone 2. Snow is falling over Alpine, and this is its official intro.",
+    tags: ["Coming Soon", "Next Project", "Alpine"],
+    imdb: "https://www.imdb.com/title/tt53024441/",
+    // From the intro's credits
+    cast: [
+      { name: "Noah Brown" },
+      { name: "Tuck Clyburn" },
+      { name: "Aiden Fleshman" },
+      { name: "Lincoln Baker" },
+      { name: "Mason Holland" }
+    ],
+    poster: "posters/black-phone-2.jpg",
+    file: "videos/black-phone-2-intro.mp4",
+    siteOnly: true
+  },
+  {
+    id: "Wr6COtAo060",
+    project: "IT: Return to Derry",
+    label: "Official Opening Credits",
+    status: "Coming Soon",
+    released: "2026-10-27",
+    runtime: "1:13",
+    tagline: "Some towns never let you leave.",
+    synopsis:
+      "An upcoming BlackHorrorFilms project. These are its official opening credits, " +
+      "and the crew thinks it's their best intro yet.",
+    tags: ["Coming Soon", "Next Project", "Derry"],
+    // YouTube doesn't allow this video to play on other websites (likely the music),
+    // so the sneak peek opens on YouTube. Delete this line if that changes.
+    youtubeOnly: true
+  }
+];
 
 window.CHANNEL = {
   name: "BlackHorrorFilms",

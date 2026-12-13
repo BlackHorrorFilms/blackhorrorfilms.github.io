@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -115,29 +115,33 @@
       </div>
     </section>
 
-    <!-- Sneak peek at the next project (filled in by app.js) -->
-    <section class="peek" id="peek" aria-label="Sneak peek" hidden>
+    <!-- Sneak peeks at upcoming projects (one panel per project, filled in by app.js) -->
+    <section class="peek" id="peek" aria-label="Coming soon" hidden></section>
+    <template id="peekTpl">
       <div class="peek-inner">
-        <button type="button" class="peek-media" id="peekPlay">
-          <img id="peekImg" alt="">
+        <button type="button" class="peek-media">
+          <img class="peek-img" alt="">
           <span class="peek-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
-          <span class="peek-runtime" id="peekRuntime"></span>
+          <span class="peek-runtime"></span>
           <span class="peek-scan" aria-hidden="true"></span>
         </button>
         <div class="peek-text">
-          <p class="peek-eyebrow"><span class="peek-dot"></span>Sneak Peek · <span id="peekStatus"></span></p>
-          <p class="peek-kicker">A first look at our next project</p>
-          <h2 class="peek-title" id="peekTitle"></h2>
-          <p class="peek-label" id="peekLabel"></p>
-          <p class="peek-tagline" id="peekTagline"></p>
-          <p class="peek-synopsis" id="peekSynopsis"></p>
-          <button type="button" class="btn btn-blood" id="peekWatch">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
-            Watch the Sneak Peek
-          </button>
+          <p class="peek-eyebrow"><span class="peek-dot"></span>Sneak Peek · <span class="peek-status"></span></p>
+          <p class="peek-kicker">A first look at an upcoming project</p>
+          <h2 class="peek-title"></h2>
+          <p class="peek-label"></p>
+          <p class="peek-tagline"></p>
+          <p class="peek-synopsis"></p>
+          <div class="peek-actions">
+            <button type="button" class="btn btn-blood peek-watch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+              Watch the Sneak Peek
+            </button>
+            <a class="btn btn-imdb peek-imdb" target="_blank" rel="noopener" href="#" hidden><span class="imdb-logo">IMDb</span> View on IMDb</a>
+          </div>
         </div>
       </div>
-    </section>
+    </template>
 
     <!-- Film grid -->
     <section class="films" id="films">
@@ -166,8 +170,8 @@
     <p class="footer-small">Sleep with the lights on.</p>
   </footer>
 
-  <script src="films.js?v=19"></script>
-  <script src="player.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="films.js?v=20"></script>
+  <script src="player.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

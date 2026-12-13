@@ -251,6 +251,9 @@ kbd {
 .peek-label { margin: 10px 0 0; color: var(--ash); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }
 .peek-tagline { margin: 16px 0 6px; font-family: var(--type); font-size: 19px; color: var(--blood-hi); }
 .peek-synopsis { margin: 0 0 22px; color: #cfc6bb; max-width: 520px; }
+.peek-inner + .peek-inner { margin-top: 22px; }
+.peek-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.peek-actions .peek-imdb[hidden] { display: none; }
 @media (max-width: 800px) {
   .peek-inner { grid-template-columns: 1fr; }
 }

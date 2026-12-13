@@ -103,18 +103,23 @@
     return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   }
   function ytUrl(id) { return "https://www.youtube.com/watch?v=" + id; }
-  // Sneak peek at the next project: playable, but kept out of the film lists
-  var SP = window.SNEAK_PEEK;
-  var peek = SP && SP.id ? {
-    id: SP.id, isPeek: true, project: SP.project,
-    title: SP.project + " · Sneak Peek", kind: "Sneak Peek", label: SP.label || "Sneak Peek",
-    status: SP.status || "Coming Soon", released: SP.released, runtime: SP.runtime || "",
-    tagline: SP.tagline || "", synopsis: SP.synopsis || "", tags: SP.tags || [],
-    youtubeOnly: !!SP.youtubeOnly
-  } : null;
+  // Sneak peeks at upcoming projects: playable, but kept out of the film lists.
+  // window.SNEAK_PEEK can be one project or a list of them.
+  var peeks = [].concat(window.SNEAK_PEEK || []).filter(function (SP) { return SP && SP.id; }).map(function (SP) {
+    return {
+      id: SP.id, isPeek: true, project: SP.project,
+      title: SP.project + " · Sneak Peek", kind: "Sneak Peek", label: SP.label || "Sneak Peek",
+      status: SP.status || "Coming Soon", released: SP.released, runtime: SP.runtime || "",
+      tagline: SP.tagline || "", synopsis: SP.synopsis || "", tags: SP.tags || [],
+      imdb: SP.imdb, director: SP.director, cast: SP.cast,
+      file: SP.file, poster: SP.poster, siteOnly: !!SP.siteOnly,
+      youtubeOnly: !!SP.youtubeOnly
+    };
+  });
+  peeks.forEach(function (p) { if (p.poster) POSTERS[p.id] = p.poster; });
 
   function findFilm(id) {
-    var all = films.concat(extras, peek ? [peek] : []);
+    var all = films.concat(extras, peeks);
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
@@ -125,27 +130,36 @@
   var YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>';
 
   /* ---------- sneak peek section ---------- */
-  if (peek) {
-    $("peek").hidden = false;
-    $("peekImg").src = thumb(peek.id);
-    $("peekImg").onerror = function () { this.onerror = null; this.src = thumb(peek.id, "hqdefault"); };
-    $("peekRuntime").textContent = peek.runtime;
-    $("peekStatus").textContent = peek.status;
-    $("peekTitle").textContent = peek.project;
-    $("peekTitle").setAttribute("data-text", peek.project);
-    $("peekLabel").textContent = peek.label;
-    $("peekTagline").textContent = peek.tagline;
-    $("peekSynopsis").textContent = peek.synopsis;
-    $("peekPlay").setAttribute("aria-label", (peek.youtubeOnly ? "Watch on YouTube (opens in a new tab): " : "Play the sneak peek: ") + peek.project + ", " + peek.label);
+  peeks.forEach(function (peek) {
+    var box = $("peekTpl").content.firstElementChild.cloneNode(true);
+    var q = function (c) { return box.querySelector("." + c); };
+    var img = q("peek-img");
+    img.src = thumb(peek.id);
+    img.onerror = function () { this.onerror = null; this.src = thumb(peek.id, "hqdefault"); };
+    q("peek-runtime").textContent = peek.runtime;
+    q("peek-status").textContent = peek.status;
+    q("peek-title").textContent = peek.project;
+    q("peek-title").setAttribute("data-text", peek.project);
+    q("peek-label").textContent = peek.label;
+    q("peek-tagline").textContent = peek.tagline;
+    q("peek-synopsis").textContent = peek.synopsis;
+    q("peek-media").setAttribute("aria-label", (peek.youtubeOnly ? "Watch on YouTube (opens in a new tab): " : "Play the sneak peek: ") + peek.project + ", " + peek.label);
     if (peek.youtubeOnly) {
-      $("peekWatch").innerHTML = YT_SVG + " Watch on YouTube";
-      document.querySelector(".peek-play").innerHTML = YT_SVG;
-      document.querySelector(".peek-play").classList.add("is-yt");
+      q("peek-watch").innerHTML = YT_SVG + " Watch on YouTube";
+      q("peek-play").innerHTML = YT_SVG;
+      q("peek-play").classList.add("is-yt");
+    }
+    if (peek.imdb) {
+      q("peek-imdb").href = peek.imdb;
+      q("peek-imdb").setAttribute("aria-label", "View " + peek.project + " on IMDb (opens in a new tab)");
+      q("peek-imdb").hidden = false;
     }
     var playPeek = function () { selectFilm(peek, true); };
-    $("peekPlay").addEventListener("click", playPeek);
-    $("peekWatch").addEventListener("click", playPeek);
-  }
+    q("peek-media").addEventListener("click", playPeek);
+    q("peek-watch").addEventListener("click", playPeek);
+    $("peek").appendChild(box);
+  });
+  $("peek").hidden = !peeks.length;
 
   /* ---------- static content ---------- */
   $("navYoutube").href = channel.url;
@@ -316,7 +330,7 @@
     $("nowEpisode").textContent = f.isPeek ? "Sneak Peek: " + f.label : f.series ? epLabel(f) : f.isExtra ? f.label : "";
     $("nowEpisode").hidden = !f.series && !f.isExtra && !f.isPeek;
     $("nowMeta").textContent = f.isPeek
-      ? "Next project  ·  " + f.status + "  ·  " + f.runtime
+      ? "Upcoming project  ·  " + f.status + "  ·  " + f.runtime
       : f.isExtra
       ? f.short + "  ·  " + f.runtime + "  ·  Full film: " + f.parent.runtime
       : f.kind + "  ·  " + niceDate(f.released) + "  ·  " + f.runtime;
