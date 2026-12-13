@@ -141,6 +141,8 @@
     q("peek-title").textContent = peek.project;
     q("peek-title").setAttribute("data-text", peek.project);
     q("peek-label").textContent = peek.label;
+    var dirs = [].concat(peek.director || []);
+    if (dirs.length) { q("peek-director").querySelector("b").textContent = dirs.join(" & "); q("peek-director").hidden = false; }
     q("peek-tagline").textContent = peek.tagline;
     q("peek-synopsis").textContent = peek.synopsis;
     q("peek-media").setAttribute("aria-label", (peek.youtubeOnly ? "Watch on YouTube (opens in a new tab): " : "Play the sneak peek: ") + peek.project + ", " + peek.label);

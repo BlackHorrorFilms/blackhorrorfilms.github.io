@@ -249,6 +249,9 @@ kbd {
   letter-spacing: 1.5px; color: var(--bone); text-shadow: 0 3px 0 var(--blood-dk), 0 0 30px rgba(179, 15, 26, .45);
 }
 .peek-label { margin: 10px 0 0; color: var(--ash); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }
+.peek-director { margin: 6px 0 0; color: var(--ash); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }
+.peek-director[hidden] { display: none; }
+.peek-director b { color: var(--bone); font-weight: 600; }
 .peek-tagline { margin: 16px 0 6px; font-family: var(--type); font-size: 19px; color: var(--blood-hi); }
 .peek-synopsis { margin: 0 0 22px; color: #cfc6bb; max-width: 520px; }
 .peek-inner + .peek-inner { margin-top: 22px; }

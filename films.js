@@ -224,13 +224,15 @@ window.SNEAK_PEEK = [
       "Black Phone 2. Snow is falling over Alpine, and this is its official intro.",
     tags: ["Coming Soon", "Next Project", "Alpine"],
     imdb: "https://www.imdb.com/title/tt53024441/",
+    director: "Noah Brown",
     // From the intro's credits
     cast: [
       { name: "Noah Brown" },
       { name: "Tuck Clyburn" },
       { name: "Aiden Fleshman" },
       { name: "Lincoln Baker" },
-      { name: "Mason Holland" }
+      { name: "Mason Holland" },
+      { name: "Carson Winder" }
     ],
     poster: "posters/black-phone-2.jpg",
     file: "videos/black-phone-2-intro.mp4",
@@ -248,6 +250,7 @@ window.SNEAK_PEEK = [
       "An upcoming BlackHorrorFilms project. These are its official opening credits, " +
       "and the crew thinks it's their best intro yet.",
     tags: ["Coming Soon", "Next Project", "Derry"],
+    director: "Noah Brown",
     // YouTube doesn't allow this video to play on other websites (likely the music),
     // so the sneak peek opens on YouTube. Delete this line if that changes.
     youtubeOnly: true
